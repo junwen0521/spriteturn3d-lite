@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230ea5e9%27/%3E%3Cpath d=%27M8 22 L16 6 L24 22 Z%27 fill=%27%23f8fafc%27/%3E%3Crect x=%279%27 y=%2716%27 width=%2714%27 height=%273%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E" />
+<title>SpriteTurn 3D Lite — Free 3D-to-Pixel-Art Sprite Sheet Maker</title>
+<style>
+:root {
+  --bg-0: #0b0f15;
+  --bg-1: #111722;
+  --bg-2: #182130;
+  --bg-3: #222e42;
+  --border: #2a374f;
+  --text: #e6edf7;
+  --muted: #8ea0b8;
+  --accent: #38bdf8;
+  --accent-2: #22d3ee;
+  --pro: #f59e0b;
+  --ok: #34d399;
+  --danger: #f87171;
+  --radius: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-0); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+  font-size: 13px; line-height: 1.35;
+}
+/* Top Header */
+.topbar {
+  height: 50px; background: var(--bg-1); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.brand-logo {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: #fff; letter-spacing: -0.5px;
+}
+.brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+.badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.badge.lite {
+  background: rgba(245, 158, 11, 0.15); color: var(--pro); border-color: rgba(245, 158, 11, 0.4);
+}
+.model-pills { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
+.pill {
+  background: var(--bg-2); color: var(--muted); border: 1px solid var(--border);
+  padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  white-space: nowrap; transition: all 0.12s;
+}
+.pill:hover { color: var(--text); border-color: var(--accent); }
+.pill.active { background: rgba(56, 189, 248, 0.18); color: #fff; border-color: var(--accent); }
+.top-actions { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.btn {
+  background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
+  padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  text-decoration: none; transition: all 0.12s; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); background: var(--bg-3); }
+.btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+.btn-primary:hover { background: #0369a1; }
+.btn-pro { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fbbf24; color: #111827; font-weight: 700; }
+.btn-pro:hover { filter: brightness(1.08); }
+.btn-full { width: 100%; justify-content: space-between; padding: 8px 11px; }
+.btn.locked { opacity: 0.72; border-style: dashed; border-color: rgba(245, 158, 11, 0.45); }
+.pro-tag {
+  font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+  background: rgba(245, 158, 11, 0.2); color: var(--pro); letter-spacing: 0.4px;
+}
+
+/* Main 3-Column Studio Grid */
+.workspace {
+  display: grid; grid-template-columns: 300px 1fr 278px;
+  height: calc(100vh - 50px); width: 100%; overflow: hidden;
+}
+.sidebar {
+  background: var(--bg-1); overflow-y: auto; padding: 10px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.sidebar-left { border-right: 1px solid var(--border); }
+.sidebar-right { border-left: 1px solid var(--border); }
+
+.panel {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.panel-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+  color: var(--accent); display: flex; align-items: center; justify-content: space-between;
+}
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.row .val { color: var(--text); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+select, input[type="number"], input[type="text"], textarea {
+  background: var(--bg-0); color: var(--text); border: 1px solid var(--border);
+  border-radius: 5px; padding: 4px 7px; font-size: 12px; outline: none;
+}
+select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+select { width: 148px; max-width: 100%; }
+input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
+input[type="color"] { width: 32px; height: 24px; border: 1px solid var(--border); background: none; border-radius: 4px; cursor: pointer; }
+
+.btn-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.btn-group.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.btn-group.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.seg-btn {
+  background: var(--bg-0); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 5px; padding: 4px 2px; font-size: 11px; font-weight: 600;
+  cursor: pointer; text-align: center; white-space: nowrap;
+}
+.seg-btn:hover { color: var(--text); border-color: var(--accent); }
+.seg-btn.active { background: rgba(56, 189, 248, 0.2); color: #fff; border-color: var(--accent); }
+.seg-btn.locked { border-style: dashed; color: var(--pro); opacity: 0.8; }
+
+.dropzone {
+  border: 1.5px dashed var(--border); border-radius: 6px; padding: 8px;
+  text-align: center; color: var(--muted); font-size: 11px; cursor: pointer;
+  background: rgba(11, 15, 21, 0.5); transition: all 0.12s;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.08); }
+.swatch-bar { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+.swatch { width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.12); }
+
+/* Center Viewport */
+.center {
+  display: grid; grid-template-rows: 46% 54%; gap: 0;
+  background: var(--bg-0); overflow: hidden;
+}
+.stage-box {
+  display: flex; flex-direction: column; overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.sheet-box { display: flex; flex-direction: column; overflow: hidden; }
+.subbar {
+  height: 36px; background: var(--bg-1); border-bottom: 1px solid var(--border);
+  padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.subbar-left, .subbar-right { display: flex; align-items: center; gap: 6px; }
+.stat-pill {
+  font-size: 11px; color: var(--muted); background: var(--bg-2);
+  border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.stage-area {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 24px;
+  position: relative; overflow: hidden; padding: 10px;
+}
+.checker {
+  background-image:
+    linear-gradient(45deg, #161d29 25%, transparent 25%),
+    linear-gradient(-45deg, #161d29 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #161d29 75%),
+    linear-gradient(-45deg, transparent 75%, #161d29 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-color: #0e131c;
+}
+.bg-dark { background: #0a0d12; }
+.bg-light { background: #d4dce6; }
+
+.preview-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.preview-card canvas {
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.preview-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+.dir-strip {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+  padding: 5px 10px; background: var(--bg-1); border-top: 1px solid var(--border);
+}
+.dir-btn {
+  background: var(--bg-2); color: var(--muted); border: 1px solid var(--border);
+  padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.dir-btn.active { background: var(--accent); color: #07131d; border-color: var(--accent); }
+
+.sheet-scroll {
+  flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: center;
+  padding: 14px; gap: 18px;
+}
+.sheet-canvas-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.sheet-canvas-wrap canvas {
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  border: 1px solid var(--border); border-radius: 4px;
+  max-width: 100%; height: auto;
+}
+
+/* Info / Toast / Upgrade Cards */
+.info-card {
+  background: rgba(56, 189, 248, 0.07); border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: var(--radius); padding: 10px; font-size: 11.5px; color: var(--muted);
+}
+.info-card strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 12px; }
+.info-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.upgrade-card {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.04));
+  border: 1px solid rgba(245, 158, 11, 0.4); border-radius: var(--radius);
+  padding: 10px; display: flex; flex-direction: column; gap: 7px;
+}
+.upgrade-card h3 { font-size: 12.5px; color: var(--pro); }
+.upgrade-card ul { padding-left: 16px; font-size: 11.5px; color: var(--text); display: flex; flex-direction: column; gap: 3px; }
+.toast {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  background: #0f172a; color: #f8fafc; border: 1px solid var(--accent);
+  padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45); opacity: 0; pointer-events: none;
+  transition: opacity 0.18s; z-index: 999;
+}
+.toast.show { opacity: 1; }
+.hidden { display: none !important; }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">ST</div>
+    <h1>SpriteTurn 3D</h1>
+    <span class="badge lite" id="editionBadge">Free Lite Demo</span>
+  </div>
+  <div class="model-pills" id="modelPills"></div>
+  <div class="top-actions">
+    <input type="file" id="fileInput" accept=".obj,.mtl,.glb,.gltf" multiple class="hidden" />
+    <button class="btn" id="btnLoadModel">Load .OBJ / .GLB</button>
+    <a class="btn btn-pro" href="https://wuyoung.gumroad.com/l/spriteturn-3d" target="_blank" rel="noopener">Get Full v1.0 ($8.99)</a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar sidebar-left">
+    <section class="panel">
+      <div class="panel-title"><span>Model &amp; Animation</span><span id="triBadge">0 tris</span></div>
+      <div class="dropzone" id="dropzone">Drop <strong>.OBJ</strong> (+ .MTL) or <strong>.GLB / .GLTF</strong> here</div>
+      <div class="row">
+        <label for="clipSelect">Animation Clip</label>
+        <select id="clipSelect"></select>
+      </div>
+      <div class="row">
+        <label for="framesRange">Frames / Dir</label>
+        <input type="range" id="framesRange" min="1" max="4" value="4" />
+        <span class="val" id="framesVal">4</span>
+      </div>
+      <div class="row">
+        <label for="fpsRange">Playback FPS</label>
+        <input type="range" id="fpsRange" min="1" max="24" value="8" />
+        <span class="val" id="fpsVal">8</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><span>Camera &amp; Turntable</span></div>
+      <div class="btn-group cols-5" id="camPresets">
+        <button class="seg-btn active" data-pitch="35.264">Iso</button>
+        <button class="seg-btn" data-pitch="30">2:1</button>
+        <button class="seg-btn" data-pitch="60">Top</button>
+        <button class="seg-btn" data-pitch="45">RPG</button>
+        <button class="seg-btn" data-pitch="0">Side</button>
+      </div>
+      <div class="row">
+        <label for="pitchRange">Pitch Angle</label>
+        <input type="range" id="pitchRange" min="-15" max="85" step="0.5" value="35.5" />
+        <span class="val" id="pitchVal">35.5°</span>
+      </div>
+      <div class="row">
+        <label for="zoomRange">Zoom</label>
+        <input type="range" id="zoomRange" min="0.5" max="2.2" step="0.05" value="1.05" />
+        <span class="val" id="zoomVal">1.05x</span>
+      </div>
+      <div class="row">
+        <label for="yOffRange">Y-Offset</label>
+        <input type="range" id="yOffRange" min="-0.4" max="0.4" step="0.02" value="0" />
+        <span class="val" id="yOffVal">0.00</span>
+      </div>
+      <div class="row"><label>Directions</label></div>
+      <div class="btn-group" id="dirButtons">
+        <button class="seg-btn" data-dirs="1">1</button>
+        <button class="seg-btn" data-dirs="4">4</button>
+        <button class="seg-btn active" data-dirs="8">8</button>
+        <button class="seg-btn locked" data-dirs="16" id="dir16Btn">16 PRO</button>
+      </div>
+      <div class="row">
+        <label for="startAngleRange">Start Angle</label>
+        <input type="range" id="startAngleRange" min="0" max="359" step="15" value="0" />
+        <span class="val" id="startAngleVal">0°</span>
+      </div>
+      <div class="row">
+        <label for="cwCheck">Clockwise Spin</label>
+        <input type="checkbox" id="cwCheck" checked />
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><span>Pixel-Art &amp; Lighting</span></div>
+      <div class="row">
+        <label for="sizeSelect">Pixel Resolution</label>
+        <select id="sizeSelect">
+          <option value="16">16 × 16 px</option>
+          <option value="24">24 × 24 px</option>
+          <option value="32">32 × 32 px</option>
+          <option value="48">48 × 48 px</option>
+          <option value="64" selected>64 × 64 px</option>
+          <option value="96" >96 × 96 px (PRO)</option>
+          <option value="128" >128 × 128 px (PRO)</option>
+          <option value="256" >256 × 256 px (PRO)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="paletteSelect">Palette</label>
+        <select id="paletteSelect">
+          <option value="endesga32" selected>Endesga 32</option>
+          <option value="pico8">PICO-8 (16)</option>
+          <option value="sweetie16">Sweetie 16</option>
+          <option value="gameboy4">GameBoy 4</option>
+          <option value="resurrect64">Resurrect 64</option>
+          <option value="dawnbringer16">DawnBringer 16</option>
+          <option value="auto16">Auto Median-Cut (16)</option>
+          <option value="full">Full Color</option>
+          <option value="custom" >Custom Hex (PRO)</option>
+        </select>
+      </div>
+      <div class="swatch-bar" id="swatchBar"></div>
+      <textarea id="customPalInput" rows="2" class="hidden" placeholder="#181425 #3a4466 #5a6988 #c0cbdc #e43b44 #feae34"></textarea>
+      <div class="row">
+        <label for="ditherSelect">Dithering</label>
+        <select id="ditherSelect">
+          <option value="none">None</option>
+          <option value="bayer2">Bayer 2×2</option>
+          <option value="bayer4" selected>Bayer 4×4</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="ditherRange">Dither Strength</label>
+        <input type="range" id="ditherRange" min="0" max="100" value="30" />
+        <span class="val" id="ditherVal">30%</span>
+      </div>
+      <div class="row">
+        <label for="outlineSelect">Outline</label>
+        <select id="outlineSelect">
+          <option value="none">None</option>
+          <option value="4dark">4-Neighbor Dark</option>
+          <option value="8dark">8-Neighbor Dark</option>
+          <option value="selective" selected>Selective Tinted</option>
+          <option value="custom">Custom Color</option>
+        </select>
+      </div>
+      <div class="row hidden" id="outlineColorRow">
+        <label for="outlineColor">Outline Color</label>
+        <input type="color" id="outlineColor" value="#140c1c" />
+      </div>
+      <div class="row">
+        <label for="celSelect">Cel Shading</label>
+        <select id="celSelect">
+          <option value="0">Smooth</option>
+          <option value="2">2 Bands</option>
+          <option value="3">3 Bands</option>
+          <option value="4" selected>4 Bands</option>
+          <option value="5">5 Bands</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="lightAzRange">Light Azimuth</label>
+        <input type="range" id="lightAzRange" min="-180" max="180" step="5" value="35" />
+        <span class="val" id="lightAzVal">35°</span>
+      </div>
+      <div class="row">
+        <label for="lightElRange">Light Elev</label>
+        <input type="range" id="lightElRange" min="0" max="90" step="5" value="48" />
+        <span class="val" id="lightElVal">48°</span>
+      </div>
+      <div class="row">
+        <label for="ambientRange">Ambient Floor</label>
+        <input type="range" id="ambientRange" min="0" max="80" step="2" value="28" />
+        <span class="val" id="ambientVal">28%</span>
+      </div>
+      <div class="row">
+        <label for="specCheck">Specular Highlight</label>
+        <input type="checkbox" id="specCheck" checked />
+      </div>
+    </section>
+  </aside>
+
+  <!-- CENTER VIEWPORT -->
+  <section class="center">
+    <div class="stage-box">
+      <div class="subbar">
+        <div class="subbar-left">
+          <button class="btn" id="btnPlay">Pause</button>
+          <button class="btn" id="btnStep">Step +1</button>
+          <button class="btn" id="btnAutoSpin">Spin: Off</button>
+          <span class="stat-pill" id="liveFrameStat">Dir S · Frame 1/6</span>
+        </div>
+        <div class="subbar-right">
+          <div class="btn-group cols-3" id="bgButtons" style="width:140px">
+            <button class="seg-btn active" data-bg="checker">Grid</button>
+            <button class="seg-btn" data-bg="bg-dark">Dark</button>
+            <button class="seg-btn" data-bg="bg-light">Light</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage-area checker" id="stageArea">
+        <div class="preview-card">
+          <canvas id="liveColorCanvas" width="256" height="256"></canvas>
+          <span class="preview-label">Pixel-Art Albedo</span>
+        </div>
+        <div class="preview-card">
+          <canvas id="liveNormalCanvas" width="256" height="256"></canvas>
+          <span class="preview-label">View-Space RGB Normal Map</span>
+        </div>
+      </div>
+      <div class="dir-strip" id="dirStrip"></div>
+    </div>
+
+    <div class="sheet-box">
+      <div class="subbar">
+        <div class="subbar-left">
+          <div class="btn-group cols-3" id="sheetViewTabs" style="width:240px">
+            <button class="seg-btn active" data-view="color">Color Sheet</button>
+            <button class="seg-btn" data-view="normal">Normal Map</button>
+            <button class="seg-btn" data-view="split">Split View</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11.5px;cursor:pointer">
+            <input type="checkbox" id="gridOverlayCheck" checked /> Cell Grid
+          </label>
+        </div>
+        <div class="subbar-right">
+          <span class="stat-pill" id="sheetStatsPill">384 × 512 px · 8×6 (48 sprites)</span>
+        </div>
+      </div>
+      <div class="sheet-scroll checker" id="sheetScroll">
+        <div class="sheet-canvas-wrap" id="sheetColorWrap">
+          <canvas id="sheetColorPreview"></canvas>
+          <span class="preview-label">Packed Sprite Sheet</span>
+        </div>
+        <div class="sheet-canvas-wrap hidden" id="sheetNormalWrap">
+          <canvas id="sheetNormalPreview"></canvas>
+          <span class="preview-label">Packed Normal Map Sheet</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar sidebar-right">
+    <section class="panel">
+      <div class="panel-title"><span>Sheet &amp; Pivot</span></div>
+      <div class="row">
+        <label for="paddingRange">Cell Padding</label>
+        <input type="range" id="paddingRange" min="0" max="8" value="0" />
+        <span class="val" id="paddingVal">0 px</span>
+      </div>
+      <div class="row">
+        <label for="pivotPreset">Unity Pivot</label>
+        <select id="pivotPreset">
+          <option value="0.5,0.1" selected>Bottom-Ctr (0.5, 0.1)</option>
+          <option value="0.5,0.0">Bottom (0.5, 0.0)</option>
+          <option value="0.5,0.5">Center (0.5, 0.5)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><span>Export Assets</span></div>
+      <button class="btn btn-primary btn-full" id="btnExpColorPng"><span>Sprite Sheet PNG</span><span>Free</span></button>
+      <button class="btn btn-full" id="btnExpStripPng"><span>Current Dir Strip PNG</span><span>Free</span></button>
+      <button class="btn btn-full locked" id="btnExpNormalPng"><span>Normal Map Sheet PNG</span><span class="pro-tag">PRO</span></button>
+      <button class="btn btn-full locked" id="btnExpUnityJson"><span>Unity Importer JSON</span><span class="pro-tag">PRO</span></button>
+      <button class="btn btn-full locked" id="btnExpGodotTres"><span>Godot 4 .tres SpriteFrames</span><span class="pro-tag">PRO</span></button>
+      <button class="btn btn-full locked" id="btnExpAseprite"><span>Aseprite JSON Metadata</span><span class="pro-tag">PRO</span></button>
+      <button class="btn btn-full locked" id="btnExpGif"><span>Animated Preview GIF</span><span class="pro-tag">PRO</span></button>
+    </section>
+
+    <section class="upgrade-card">
+      <h3>Unlock SpriteTurn 3D Full — $8.99</h3>
+      <ul>
+        <li>96px, 128px &amp; 256px HD Sprites</li>
+        <li>16-Direction Turntable &amp; up to 16 Frames</li>
+        <li>Normal Map Sheet PNG (Unity 2D URP / Godot)</li>
+        <li>Unity JSON + Editor Importer (.unitypackage)</li>
+        <li>Godot 4 .tres + Aseprite JSON + Animated GIF</li>
+        <li>Custom Hex Palette Editor · 100% Offline</li>
+      </ul>
+      <a class="btn btn-pro" href="https://wuyoung.gumroad.com/l/spriteturn-3d" target="_blank" rel="noopener">Get Full Studio ($8.99) →</a>
+    </section>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const IS_LITE = true;
+const GUMROAD_URL = 'https://wuyoung.gumroad.com/l/spriteturn-3d';
+// SpriteTurn 3D — 3D Math, Matrix & Quaternion Utilities
+const M3 = (() => {
+  function vec3(x = 0, y = 0, z = 0) { return [x, y, z]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function scale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) {
+    return [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ];
+  }
+  function len(a) { return Math.hypot(a[0], a[1], a[2]); }
+  function norm(a) {
+    const l = len(a);
+    return l > 1e-8 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 1, 0];
+  }
+
+  // Column-major 4x4 matrices (glTF convention)
+  function mat4Identity() {
+    return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  }
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      const b0 = b[c*4], b1 = b[c*4+1], b2 = b[c*4+2], b3 = b[c*4+3];
+      o[c*4+0] = a[0]*b0 + a[4]*b1 + a[8]*b2 + a[12]*b3;
+      o[c*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2 + a[13]*b3;
+      o[c*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+      o[c*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+    }
+    return o;
+  }
+  function mat4FromTRS(t, q, s) {
+    const x = q[0], y = q[1], z = q[2], w = q[3];
+    const x2 = x + x, y2 = y + y, z2 = z + z;
+    const xx = x * x2, xy = x * y2, xz = x * z2;
+    const yy = y * y2, yz = y * z2, zz = z * z2;
+    const wx = w * x2, wy = w * y2, wz = w * z2;
+    const sx = s[0], sy = s[1], sz = s[2];
+    const o = new Float32Array(16);
+    o[0] = (1 - (yy + zz)) * sx;
+    o[1] = (xy + wz) * sx;
+    o[2] = (xz - wy) * sx;
+    o[3] = 0;
+    o[4] = (xy - wz) * sy;
+    o[5] = (1 - (xx + zz)) * sy;
+    o[6] = (yz + wx) * sy;
+    o[7] = 0;
+    o[8] = (xz + wy) * sz;
+    o[9] = (yz - wx) * sz;
+    o[10] = (1 - (xx + yy)) * sz;
+    o[11] = 0;
+    o[12] = t[0];
+    o[13] = t[1];
+    o[14] = t[2];
+    o[15] = 1;
+    return o;
+  }
+  function quatFromEuler(rx, ry, rz) {
+    const cx = Math.cos(rx * 0.5), sx = Math.sin(rx * 0.5);
+    const cy = Math.cos(ry * 0.5), sy = Math.sin(ry * 0.5);
+    const cz = Math.cos(rz * 0.5), sz = Math.sin(rz * 0.5);
+    return [
+      sx * cy * cz - cx * sy * sz,
+      cx * sy * cz + sx * cy * sz,
+      cx * cy * sz - sx * sy * cz,
+      cx * cy * cz + sx * sy * sz,
+    ];
+  }
+  function quatSlerp(a, b, t) {
+    let ax = a[0], ay = a[1], az = a[2], aw = a[3];
+    let bx = b[0], by = b[1], bz = b[2], bw = b[3];
+    let cosom = ax*bx + ay*by + az*bz + aw*bw;
+    if (cosom < 0) { cosom = -cosom; bx = -bx; by = -by; bz = -bz; bw = -bw; }
+    let s0, s1;
+    if (1 - cosom > 1e-6) {
+      const omega = Math.acos(Math.min(1, cosom));
+      const sinom = Math.sin(omega);
+      s0 = Math.sin((1 - t) * omega) / sinom;
+      s1 = Math.sin(t * omega) / sinom;
+    } else {
+      s0 = 1 - t; s1 = t;
+    }
+    const rx = s0*ax + s1*bx, ry = s0*ay + s1*by, rz = s0*az + s1*bz, rw = s0*aw + s1*bw;
+    const l = Math.hypot(rx, ry, rz, rw) || 1;
+    return [rx/l, ry/l, rz/l, rw/l];
+  }
+  function transformPoint(m, p) {
+    const x = p[0], y = p[1], z = p[2];
+    return [
+      m[0]*x + m[4]*y + m[8]*z + m[12],
+      m[1]*x + m[5]*y + m[9]*z + m[13],
+      m[2]*x + m[6]*y + m[10]*z + m[14],
+    ];
+  }
+  function transformDir(m, d) {
+    const x = d[0], y = d[1], z = d[2];
+    return norm([
+      m[0]*x + m[4]*y + m[8]*z,
+      m[1]*x + m[5]*y + m[9]*z,
+      m[2]*x + m[6]*y + m[10]*z,
+    ]);
+  }
+  function mat4RotateY(rad) {
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+  }
+  function mat4RotateX(rad) {
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+  }
+
+  return {
+    vec3, add, sub, scale, dot, cross, len, norm,
+    mat4Identity, mat4Mul, mat4FromTRS, quatFromEuler, quatSlerp,
+    transformPoint, transformDir, mat4RotateY, mat4RotateX,
+  };
+})();
+
+// SpriteTurn 3D — 4 Procedurally Articulated Animated 3D Sample Models
+const BUILTIN_MODELS = (() => {
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    return [
+      parseInt(h.slice(0, 2), 16),
+      parseInt(h.slice(2, 4), 16),
+      parseInt(h.slice(4, 6), 16),
+    ];
+  }
+
+  // Geometry primitive builders -> array of triangles: { v0, v1, v2, n0, n1, n2, color, metallic }
+  function makeBox(sx, sy, sz, cx, cy, cz, colorHex, spec = 0.25) {
+    const col = hexToRgb(colorHex);
+    const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+    const faces = [
+      { n: [0, 0, 1], v: [[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]] },
+      { n: [0, 0, -1], v: [[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]] },
+      { n: [1, 0, 0], v: [[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]] },
+      { n: [-1, 0, 0], v: [[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]] },
+      { n: [0, 1, 0], v: [[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz],[-hx,hy,-hz]] },
+      { n: [0, -1, 0], v: [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[-hx,-hy,hz]] },
+    ];
+    const tris = [];
+    for (const f of faces) {
+      const p = f.v.map(q => [q[0] + cx, q[1] + cy, q[2] + cz]);
+      tris.push({ v0: p[0], v1: p[1], v2: p[2], n0: f.n, n1: f.n, n2: f.n, color: col, spec });
+      tris.push({ v0: p[0], v1: p[2], v2: p[3], n0: f.n, n1: f.n, n2: f.n, color: col, spec });
+    }
+    return tris;
+  }
+
+  function makeCylinder(rTop, rBot, h, segs, cx, cy, cz, colorHex, axis = 'y', spec = 0.3) {
+    const col = hexToRgb(colorHex);
+    const tris = [];
+    const hh = h * 0.5;
+    function mapPt(x, y, z) {
+      if (axis === 'z') return [x + cx, z + cy, y + cz];
+      if (axis === 'x') return [y + cx, x + cy, z + cz];
+      return [x + cx, y + cy, z + cz];
+    }
+    function mapN(x, y, z) {
+      if (axis === 'z') return M3.norm([x, z, y]);
+      if (axis === 'x') return M3.norm([y, x, z]);
+      return M3.norm([x, y, z]);
+    }
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const b0 = mapPt(c0 * rBot, -hh, s0 * rBot);
+      const b1 = mapPt(c1 * rBot, -hh, s1 * rBot);
+      const t0 = mapPt(c0 * rTop, hh, s0 * rTop);
+      const t1 = mapPt(c1 * rTop, hh, s1 * rTop);
+      const n0 = mapN(c0, 0.15, s0);
+      const n1 = mapN(c1, 0.15, s1);
+      tris.push({ v0: b0, v1: b1, v2: t1, n0, n1, n2: n1, color: col, spec });
+      tris.push({ v0: b0, v1: t1, v2: t0, n0, n1: n1, n2: n0, color: col, spec });
+      // caps
+      if (rTop > 1e-4) {
+        const tc = mapPt(0, hh, 0), tn = mapN(0, 1, 0);
+        tris.push({ v0: tc, v1: t0, v2: t1, n0: tn, n1: tn, n2: tn, color: col, spec });
+      }
+      if (rBot > 1e-4) {
+        const bc = mapPt(0, -hh, 0), bn = mapN(0, -1, 0);
+        tris.push({ v0: bc, v1: b1, v2: b0, n0: bn, n1: bn, n2: bn, color: col, spec });
+      }
+    }
+    return tris;
+  }
+
+  function makeOctaCrystal(rx, ry, rz, cx, cy, cz, colorHex, spec = 0.7) {
+    const col = hexToRgb(colorHex);
+    const top = [cx, cy + ry, cz], bot = [cx, cy - ry, cz];
+    const ring = [];
+    const segs = 6;
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      ring.push([cx + Math.cos(a) * rx, cy, cz + Math.sin(a) * rz]);
+    }
+    const tris = [];
+    for (let i = 0; i < segs; i++) {
+      const p0 = ring[i], p1 = ring[(i + 1) % segs];
+      const nt = M3.norm(M3.cross(M3.sub(p1, top), M3.sub(p0, top)));
+      tris.push({ v0: top, v1: p1, v2: p0, n0: nt, n1: nt, n2: nt, color: col, spec });
+      const nb = M3.norm(M3.cross(M3.sub(p0, bot), M3.sub(p1, bot)));
+      tris.push({ v0: bot, v1: p0, v2: p1, n0: nb, n1: nb, n2: nb, color: col, spec });
+    }
+    return tris;
+  }
+
+  function part(tris, pos = [0,0,0], rot = [0,0,0], scl = [1,1,1]) {
+    return { tris, pos, rot, scl };
+  }
+
+  function evalParts(parts) {
+    const out = [];
+    for (const p of parts) {
+      const q = M3.quatFromEuler(p.rot[0], p.rot[1], p.rot[2]);
+      const m = M3.mat4FromTRS(p.pos, q, p.scl);
+      for (const t of p.tris) {
+        out.push({
+          v0: M3.transformPoint(m, t.v0),
+          v1: M3.transformPoint(m, t.v1),
+          v2: M3.transformPoint(m, t.v2),
+          n0: M3.transformDir(m, t.n0),
+          n1: M3.transformDir(m, t.n1),
+          n2: M3.transformDir(m, t.n2),
+          color: t.color,
+          spec: t.spec,
+        });
+      }
+    }
+    return out;
+  }
+
+  // 1. KNIGHT (armored hero with helmet plume, sword, shield, flowing cape)
+  const knightGeo = {
+    torso: [
+      ...makeBox(0.46, 0.50, 0.28, 0, 0.25, 0, '#64748b', 0.45),
+      ...makeBox(0.48, 0.14, 0.30, 0, 0.40, 0, '#94a3b8', 0.55), // chest plate
+      ...makeBox(0.48, 0.09, 0.30, 0, 0.04, 0, '#78350f', 0.15), // leather belt
+      ...makeBox(0.11, 0.10, 0.32, 0, 0.04, 0.01, '#f59e0b', 0.7), // gold buckle
+    ],
+    head: [
+      ...makeBox(0.32, 0.32, 0.32, 0, 0.16, 0, '#94a3b8', 0.55), // helm
+      ...makeBox(0.28, 0.08, 0.05, 0, 0.17, 0.16, '#1e293b', 0.2), // visor slit
+      ...makeBox(0.06, 0.20, 0.36, 0, 0.35, -0.02, '#dc2626', 0.2), // red plume
+      ...makeBox(0.06, 0.12, 0.22, 0, 0.24, -0.22, '#b91c1c', 0.2), // plume tail
+    ],
+    cape: [
+      ...makeBox(0.42, 0.54, 0.05, 0, -0.27, 0, '#dc2626', 0.1),
+      ...makeBox(0.46, 0.12, 0.06, 0, -0.50, 0, '#991b1b', 0.1),
+    ],
+    armL: [
+      ...makeBox(0.18, 0.16, 0.20, 0, 0, 0, '#94a3b8', 0.55), // pauldron
+      ...makeBox(0.14, 0.34, 0.14, 0, -0.20, 0, '#475569', 0.4), // arm
+      // Heater Shield
+      ...makeBox(0.08, 0.44, 0.34, -0.10, -0.24, 0.06, '#1d4ed8', 0.35),
+      ...makeBox(0.09, 0.46, 0.06, -0.10, -0.24, 0.06, '#fbbf24', 0.7), // gold cross V
+      ...makeBox(0.09, 0.06, 0.36, -0.10, -0.20, 0.06, '#fbbf24', 0.7), // gold cross H
+    ],
+    armR: [
+      ...makeBox(0.18, 0.16, 0.20, 0, 0, 0, '#94a3b8', 0.55),
+      ...makeBox(0.14, 0.34, 0.14, 0, -0.20, 0, '#475569', 0.4),
+      // Broadsword
+      ...makeBox(0.06, 0.06, 0.18, 0, -0.34, 0.12, '#78350f', 0.15), // grip
+      ...makeBox(0.07, 0.22, 0.06, 0, -0.34, 0.23, '#f59e0b', 0.75), // crossguard
+      ...makeBox(0.04, 0.09, 0.58, 0, -0.34, 0.54, '#e2e8f0', 0.85), // blade
+      ...makeBox(0.03, 0.05, 0.14, 0, -0.34, 0.88, '#f8fafc', 0.9), // tip
+    ],
+    leg: [
+      ...makeBox(0.16, 0.36, 0.18, 0, -0.18, 0, '#334155', 0.35),
+      ...makeBox(0.18, 0.12, 0.24, 0, -0.36, 0.03, '#64748b', 0.5), // greave/boot
+    ],
+  };
+
+  function sampleKnight(clip, t) {
+    const a = t * Math.PI * 2;
+    let bob = 0, legSwing = 0, armLRot = [0,0,0], armRRot = [0,0,0], torsoRot = [0,0,0], capeX = 0.22;
+    if (clip === 'Walk') {
+      bob = Math.abs(Math.sin(a)) * 0.06;
+      legSwing = Math.sin(a) * 0.65;
+      armLRot = [-legSwing * 0.45, 0, 0.08];
+      armRRot = [legSwing * 0.55 - 0.15, 0, -0.08];
+      torsoRot = [0.06, Math.sin(a) * 0.08, 0];
+      capeX = 0.30 + Math.sin(a * 2) * 0.14;
+    } else if (clip === 'Slash') {
+      const s = Math.sin(a);
+      bob = Math.max(0, s) * 0.05;
+      torsoRot = [0.08 + s * 0.12, s * 0.45, 0];
+      armRRot = [-1.35 + Math.cos(a) * 1.15, 0.2, -0.25 - s * 0.35];
+      armLRot = [-0.35, 0.35, 0.18];
+      legSwing = s * 0.32;
+      capeX = 0.38 + Math.abs(s) * 0.22;
+    } else { // Idle
+      bob = Math.sin(a) * 0.025;
+      armRRot = [-0.15 + Math.sin(a) * 0.08, 0, -0.08];
+      armLRot = [-0.10 - Math.sin(a) * 0.06, 0.15, 0.08];
+      capeX = 0.18 + Math.sin(a) * 0.07;
+    }
+    const baseY = -0.08 + bob;
+    return evalParts([
+      part(knightGeo.torso, [0, baseY, 0], torsoRot),
+      part(knightGeo.head, [0, baseY + 0.52, 0], [torsoRot[0]*0.5, torsoRot[1]*0.6, 0]),
+      part(knightGeo.cape, [0, baseY + 0.46, -0.15], [capeX, torsoRot[1]*0.5, 0]),
+      part(knightGeo.armL, [-0.32, baseY + 0.42, 0], armLRot),
+      part(knightGeo.armR, [0.32, baseY + 0.42, 0], armRRot),
+      part(knightGeo.leg, [-0.13, baseY, 0], [legSwing, 0, 0]),
+      part(knightGeo.leg, [0.13, baseY, 0], [-legSwing, 0, 0]),
+    ]);
+  }
+
+  // 2. MECH WALKER (biped sci-fi mech with dual cannons)
+  const mechGeo = {
+    body: [
+      ...makeBox(0.64, 0.48, 0.56, 0, 0.24, 0, '#475569', 0.45), // cockpit chassis
+      ...makeBox(0.48, 0.20, 0.10, 0, 0.30, 0.27, '#0ea5e9', 0.85), // cyan glowing visor
+      ...makeBox(0.56, 0.10, 0.48, 0, 0.50, -0.02, '#f59e0b', 0.5), // hazard top stripe
+      ...makeBox(0.40, 0.34, 0.22, 0, 0.28, -0.34, '#334155', 0.4), // reactor pack
+      ...makeCylinder(0.08, 0.10, 0.22, 8, -0.14, 0.14, -0.40, '#ef4444', 'y', 0.6), // thruster L
+      ...makeCylinder(0.08, 0.10, 0.22, 8, 0.14, 0.14, -0.40, '#ef4444', 'y', 0.6), // thruster R
+    ],
+    pelvis: [
+      ...makeBox(0.42, 0.18, 0.32, 0, 0, 0, '#1e293b', 0.4),
+    ],
+    cannon: [
+      ...makeBox(0.20, 0.22, 0.38, 0, 0, 0.04, '#64748b', 0.5),
+      ...makeCylinder(0.06, 0.07, 0.46, 8, 0, 0.04, 0.36, '#cbd5e1', 'z', 0.75),
+      ...makeCylinder(0.05, 0.05, 0.40, 8, 0, -0.06, 0.32, '#94a3b8', 'z', 0.7),
+      ...makeBox(0.10, 0.08, 0.08, 0, 0.04, 0.60, '#f97316', 0.8), // muzzle glow
+    ],
+    leg: [
+      ...makeBox(0.18, 0.30, 0.20, 0, -0.15, -0.04, '#334155', 0.45),
+      ...makeBox(0.16, 0.30, 0.18, 0, -0.40, 0.04, '#475569', 0.45),
+      ...makeBox(0.24, 0.10, 0.36, 0, -0.56, 0.06, '#f59e0b', 0.5), // heavy foot
+    ],
+  };
+
+  function sampleMech(clip, t) {
+    const a = t * Math.PI * 2;
+    let bob = 0, leg = 0, torsoYaw = 0, recoilL = 0, recoilR = 0, pitch = 0;
+    if (clip === 'Walk') {
+      bob = Math.abs(Math.sin(a)) * 0.08;
+      leg = Math.sin(a) * 0.52;
+      torsoYaw = Math.sin(a) * 0.14;
+      pitch = 0.05;
+    } else if (clip === 'Fire') {
+      recoilL = Math.max(0, Math.sin(a * 2)) * 0.14;
+      recoilR = Math.max(0, Math.sin(a * 2 + Math.PI)) * 0.14;
+      bob = -Math.abs(Math.sin(a * 2)) * 0.03;
+      pitch = -0.06 + Math.sin(a * 4) * 0.03;
+    } else {
+      bob = Math.sin(a) * 0.03;
+      torsoYaw = Math.sin(a) * 0.18;
+    }
+    const y = 0.06 + bob;
+    return evalParts([
+      part(mechGeo.pelvis, [0, y - 0.06, 0]),
+      part(mechGeo.body, [0, y, 0], [pitch, torsoYaw, 0]),
+      part(mechGeo.cannon, [-0.44, y + 0.32, -recoilL], [pitch, torsoYaw, 0]),
+      part(mechGeo.cannon, [0.44, y + 0.32, -recoilR], [pitch, torsoYaw, 0]),
+      part(mechGeo.leg, [-0.24, y - 0.08, 0], [leg, 0, 0]),
+      part(mechGeo.leg, [0.24, y - 0.08, 0], [-leg, 0, 0]),
+    ]);
+  }
+
+  // 3. SCI-FI TURRET (armored base + rotating head + dual plasma barrels)
+  const turretGeo = {
+    base: [
+      ...makeCylinder(0.46, 0.58, 0.24, 8, 0, -0.36, 0, '#334155', 'y', 0.45),
+      ...makeCylinder(0.36, 0.42, 0.16, 8, 0, -0.18, 0, '#475569', 'y', 0.5),
+      ...makeCylinder(0.38, 0.38, 0.05, 8, 0, -0.25, 0, '#22d3ee', 'y', 0.85), // power ring
+    ],
+    head: [
+      ...makeBox(0.54, 0.36, 0.62, 0, 0.12, -0.04, '#64748b', 0.5),
+      ...makeBox(0.40, 0.14, 0.46, 0, 0.34, -0.06, '#94a3b8', 0.55),
+      ...makeBox(0.18, 0.14, 0.10, 0, 0.14, 0.28, '#ef4444', 0.85), // red sensor eye
+      ...makeBox(0.58, 0.10, 0.22, 0, 0.12, -0.08, '#f59e0b', 0.5), // side armor plates
+    ],
+    barrel: [
+      ...makeCylinder(0.06, 0.07, 0.56, 8, 0, 0, 0.46, '#cbd5e1', 'z', 0.8),
+      ...makeCylinder(0.08, 0.08, 0.10, 8, 0, 0, 0.72, '#38bdf8', 'z', 0.9), // plasma tip
+    ],
+  };
+
+  function sampleTurret(clip, t) {
+    const a = t * Math.PI * 2;
+    let headYaw = 0, headPitch = 0, recL = 0, recR = 0;
+    if (clip === 'Scan') {
+      headYaw = Math.sin(a) * 0.75;
+      headPitch = Math.sin(a * 2) * 0.10;
+    } else if (clip === 'Recoil') {
+      recL = Math.max(0, Math.sin(a * 2)) * 0.18;
+      recR = Math.max(0, Math.sin(a * 2 + Math.PI)) * 0.18;
+      headPitch = -0.08 - (recL + recR) * 0.35;
+    } else {
+      headYaw = Math.sin(a) * 0.18;
+    }
+    const cosY = Math.cos(headYaw), sinY = Math.sin(headYaw);
+    function rotOffset(ox, oy, oz) {
+      return [ox * cosY + oz * sinY, oy, -ox * sinY + oz * cosY];
+    }
+    return evalParts([
+      part(turretGeo.base, [0, 0, 0]),
+      part(turretGeo.head, [0, 0, 0], [headPitch, headYaw, 0]),
+      part(turretGeo.barrel, rotOffset(-0.18, 0.12, -recL), [headPitch, headYaw, 0]),
+      part(turretGeo.barrel, rotOffset(0.18, 0.12, -recR), [headPitch, headYaw, 0]),
+    ]);
+  }
+
+  // 4. TREASURE CHEST & FLOATING CRYSTAL
+  const chestGeo = {
+    base: [
+      ...makeBox(0.76, 0.38, 0.50, 0, -0.22, 0, '#92400e', 0.2), // oak wood
+      ...makeBox(0.80, 0.08, 0.54, 0, -0.37, 0, '#f59e0b', 0.75), // bottom gold trim
+      ...makeBox(0.80, 0.07, 0.54, 0, -0.05, 0, '#f59e0b', 0.75), // top rim
+      ...makeBox(0.08, 0.38, 0.54, -0.26, -0.22, 0, '#d97706', 0.7), // strap L
+      ...makeBox(0.08, 0.38, 0.54, 0.26, -0.22, 0, '#d97706', 0.7), // strap R
+      ...makeBox(0.14, 0.16, 0.08, 0, -0.08, 0.27, '#fbbf24', 0.85), // gold lock
+      ...makeBox(0.04, 0.07, 0.09, 0, -0.09, 0.28, '#1e293b', 0.2), // keyhole
+    ],
+    lid: [
+      ...makeBox(0.76, 0.18, 0.50, 0, 0.09, 0.25, '#b45309', 0.2),
+      ...makeBox(0.68, 0.12, 0.38, 0, 0.21, 0.25, '#92400e', 0.2),
+      ...makeBox(0.08, 0.24, 0.54, -0.26, 0.12, 0.25, '#f59e0b', 0.75),
+      ...makeBox(0.08, 0.24, 0.54, 0.26, 0.12, 0.25, '#f59e0b', 0.75),
+    ],
+    crystal: [
+      ...makeOctaCrystal(0.18, 0.30, 0.18, 0, 0, 0, '#34d399', 0.9),
+      ...makeOctaCrystal(0.10, 0.18, 0.10, 0, 0.04, 0, '#a7f3d0', 0.95),
+    ],
+  };
+
+  function sampleChest(clip, t) {
+    const a = t * Math.PI * 2;
+    let lidAngle = 0, cryY = -0.02, cryRot = a, cryScale = 0.01;
+    if (clip === 'Open') {
+      const open = Math.sin(t * Math.PI); // 0 -> 1 -> 0
+      lidAngle = -open * 1.15;
+      cryY = -0.05 + open * 0.42;
+      cryScale = 0.35 + open * 0.65;
+      cryRot = a * 2;
+    } else if (clip === 'Spin') {
+      lidAngle = -0.95;
+      cryY = 0.36 + Math.sin(a) * 0.08;
+      cryScale = 1.0;
+      cryRot = a;
+    } else {
+      lidAngle = -0.10 - Math.abs(Math.sin(a)) * 0.12;
+      cryY = 0.02;
+      cryScale = 0.4;
+      cryRot = a;
+    }
+    return evalParts([
+      part(chestGeo.base, [0, 0, 0]),
+      part(chestGeo.lid, [0, -0.03, -0.25], [lidAngle, 0, 0]),
+      part(chestGeo.crystal, [0, cryY, 0], [0.15, cryRot, 0.1], [cryScale, cryScale, cryScale]),
+    ]);
+  }
+
+  return [
+    { id: 'knight', name: 'Knight', clips: ['Walk', 'Slash', 'Idle'], sample: sampleKnight, radius: 1.05, yCenter: 0.12 },
+    { id: 'mech', name: 'Mech Walker', clips: ['Walk', 'Fire', 'Idle'], sample: sampleMech, radius: 1.08, yCenter: 0.06 },
+    { id: 'turret', name: 'Sci-Fi Turret', clips: ['Scan', 'Recoil', 'Idle'], sample: sampleTurret, radius: 1.02, yCenter: 0.02 },
+    { id: 'chest', name: 'Treasure Chest', clips: ['Open', 'Spin', 'Idle'], sample: sampleChest, radius: 0.96, yCenter: 0.04 },
+  ];
+})();
+
+// SpriteTurn 3D — Built-in .OBJ/.MTL and .GLB/.GLTF Parsers (Zero CDN)
+const MODEL_PARSERS = (() => {
+  function computeBounds(tris) {
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    for (const t of tris) {
+      for (const v of [t.v0, t.v1, t.v2]) {
+        if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
+        if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
+        if (v[2] < minZ) minZ = v[2]; if (v[2] > maxZ) maxZ = v[2];
+      }
+    }
+    if (!isFinite(minX)) return { cx: 0, cy: 0, cz: 0, scale: 1 };
+    const cx = (minX + maxX) * 0.5;
+    const cy = (minY + maxY) * 0.5;
+    const cz = (minZ + maxZ) * 0.5;
+    const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1e-4);
+    return { cx, cy, cz, scale: 1.45 / extent };
+  }
+
+  function normalizeTris(tris, bounds) {
+    const b = bounds || computeBounds(tris);
+    return tris.map(t => ({
+      v0: [(t.v0[0] - b.cx) * b.scale, (t.v0[1] - b.cy) * b.scale, (t.v0[2] - b.cz) * b.scale],
+      v1: [(t.v1[0] - b.cx) * b.scale, (t.v1[1] - b.cy) * b.scale, (t.v1[2] - b.cz) * b.scale],
+      v2: [(t.v2[0] - b.cx) * b.scale, (t.v2[1] - b.cy) * b.scale, (t.v2[2] - b.cz) * b.scale],
+      n0: t.n0, n1: t.n1, n2: t.n2,
+      color: t.color,
+      spec: t.spec ?? 0.3,
+    }));
+  }
+
+  function parseMTL(text) {
+    const mats = {};
+    let cur = null;
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const parts = line.split(/\s+/);
+      if (parts[0] === 'newmtl' && parts[1]) {
+        cur = parts.slice(1).join(' ');
+        mats[cur] = [190, 200, 215];
+      } else if (parts[0] === 'Kd' && cur && parts.length >= 4) {
+        mats[cur] = [
+          Math.max(0, Math.min(255, Math.round(parseFloat(parts[1]) * 255))),
+          Math.max(0, Math.min(255, Math.round(parseFloat(parts[2]) * 255))),
+          Math.max(0, Math.min(255, Math.round(parseFloat(parts[3]) * 255))),
+        ];
+      }
+    }
+    return mats;
+  }
+
+  function parseOBJ(objText, mtlText = '', name = 'Custom OBJ') {
+    const mats = mtlText ? parseMTL(mtlText) : {};
+    const verts = [];
+    const norms = [];
+    const tris = [];
+    let curColor = [195, 205, 220];
+
+    for (const raw of objText.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const parts = line.split(/\s+/);
+      const tag = parts[0];
+      if (tag === 'v' && parts.length >= 4) {
+        verts.push([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]);
+      } else if (tag === 'vn' && parts.length >= 4) {
+        norms.push(M3.norm([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]));
+      } else if (tag === 'usemtl' && parts[1]) {
+        const mName = parts.slice(1).join(' ');
+        if (mats[mName]) curColor = mats[mName];
+      } else if (tag === 'f' && parts.length >= 4) {
+        const idx = [];
+        for (let i = 1; i < parts.length; i++) {
+          const segs = parts[i].split('/');
+          let vi = parseInt(segs[0], 10);
+          vi = vi < 0 ? verts.length + vi : vi - 1;
+          let ni = segs[2] ? parseInt(segs[2], 10) : NaN;
+          if (!isNaN(ni)) ni = ni < 0 ? norms.length + ni : ni - 1;
+          if (vi >= 0 && vi < verts.length) idx.push({ vi, ni });
+        }
+        for (let i = 1; i + 1 < idx.length; i++) {
+          const a = idx[0], b = idx[i], c = idx[i + 1];
+          const v0 = verts[a.vi], v1 = verts[b.vi], v2 = verts[c.vi];
+          const fn = M3.norm(M3.cross(M3.sub(v1, v0), M3.sub(v2, v0)));
+          const n0 = (!isNaN(a.ni) && norms[a.ni]) ? norms[a.ni] : fn;
+          const n1 = (!isNaN(b.ni) && norms[b.ni]) ? norms[b.ni] : fn;
+          const n2 = (!isNaN(c.ni) && norms[c.ni]) ? norms[c.ni] : fn;
+          tris.push({ v0, v1, v2, n0, n1, n2, color: curColor, spec: 0.35 });
+        }
+      }
+    }
+    if (!tris.length) throw new Error('OBJ file contains no valid triangles.');
+    const normTris = normalizeTris(tris);
+    return {
+      id: 'custom_obj_' + Date.now(),
+      name,
+      clips: ['Turntable', 'Float'],
+      radius: 1.0,
+      yCenter: 0,
+      triCount: normTris.length,
+      sample(clip, t) {
+        if (clip === 'Float') {
+          const dy = Math.sin(t * Math.PI * 2) * 0.08;
+          return normTris.map(tr => ({
+            ...tr,
+            v0: [tr.v0[0], tr.v0[1] + dy, tr.v0[2]],
+            v1: [tr.v1[0], tr.v1[1] + dy, tr.v1[2]],
+            v2: [tr.v2[0], tr.v2[1] + dy, tr.v2[2]],
+          }));
+        }
+        return normTris;
+      },
+    };
+  }
+
+  // glTF / GLB Binary & Embedded JSON Parser
+  function decodeDataUri(uri) {
+    const idx = uri.indexOf(',');
+    if (idx < 0) return new Uint8Array(0);
+    const b64 = uri.slice(idx + 1);
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  const COMP_SIZES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+  const TYPE_COUNTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+
+  function readAccessor(gltf, buffers, accIdx) {
+    const acc = gltf.accessors[accIdx];
+    const bv = gltf.bufferViews[acc.bufferView];
+    const buf = buffers[bv.buffer || 0];
+    const numComp = TYPE_COUNTS[acc.type] || 1;
+    const compSize = COMP_SIZES[acc.componentType] || 4;
+    const stride = bv.byteStride || (numComp * compSize);
+    const baseOffset = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const out = new Float32Array(acc.count * numComp);
+    for (let i = 0; i < acc.count; i++) {
+      const off = baseOffset + i * stride;
+      for (let c = 0; c < numComp; c++) {
+        const p = off + c * compSize;
+        let val = 0;
+        switch (acc.componentType) {
+          case 5120: val = dv.getInt8(p); break;
+          case 5121: val = dv.getUint8(p); break;
+          case 5122: val = dv.getInt16(p, true); break;
+          case 5123: val = dv.getUint16(p, true); break;
+          case 5125: val = dv.getUint32(p, true); break;
+          case 5126: val = dv.getFloat32(p, true); break;
+        }
+        if (acc.normalized) {
+          if (acc.componentType === 5121) val /= 255;
+          else if (acc.componentType === 5123) val /= 65535;
+        }
+        out[i * numComp + c] = val;
+      }
+    }
+    return { data: out, count: acc.count, numComp };
+  }
+
+  function parseGLBOrGLTF(arrayBuffer, name = 'Custom GLB') {
+    const bytes = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    let gltf, buffers = [];
+
+    if (bytes.length >= 12 && dv.getUint32(0, true) === 0x46546C67) {
+      // Binary GLB
+      let offset = 12;
+      let binChunk = null;
+      while (offset + 8 <= bytes.length) {
+        const chunkLen = dv.getUint32(offset, true);
+        const chunkType = dv.getUint32(offset + 4, true);
+        const chunkStart = offset + 8;
+        if (chunkType === 0x4E4F534A) { // JSON
+          const jsonStr = new TextDecoder('utf-8').decode(bytes.subarray(chunkStart, chunkStart + chunkLen));
+          gltf = JSON.parse(jsonStr);
+        } else if (chunkType === 0x004E4942) { // BIN
+          binChunk = bytes.subarray(chunkStart, chunkStart + chunkLen);
+        }
+        offset = chunkStart + chunkLen;
+      }
+      if (!gltf) throw new Error('Invalid GLB: missing JSON chunk.');
+      buffers = (gltf.buffers || []).map((b, i) => {
+        if (b.uri && b.uri.startsWith('data:')) return decodeDataUri(b.uri);
+        if (i === 0 && binChunk) return binChunk;
+        return new Uint8Array(0);
+      });
+    } else {
+      const jsonStr = new TextDecoder('utf-8').decode(bytes);
+      gltf = JSON.parse(jsonStr);
+      buffers = (gltf.buffers || []).map(b => {
+        if (b.uri && b.uri.startsWith('data:')) return decodeDataUri(b.uri);
+        throw new Error('External .bin buffer URIs are not supported offline — export as .GLB or embedded .GLTF.');
+      });
+    }
+
+    const nodes = gltf.nodes || [];
+    const meshes = gltf.meshes || [];
+    const materials = gltf.materials || [];
+    const sceneIdx = gltf.scene ?? 0;
+    const rootNodes = (gltf.scenes && gltf.scenes[sceneIdx] && gltf.scenes[sceneIdx].nodes)
+      ? gltf.scenes[sceneIdx].nodes
+      : nodes.map((_, i) => i);
+
+    // Pre-decode primitives
+    const decodedMeshes = meshes.map(mesh => {
+      return (mesh.primitives || []).map(prim => {
+        const posAcc = prim.attributes && prim.attributes.POSITION !== undefined
+          ? readAccessor(gltf, buffers, prim.attributes.POSITION) : null;
+        if (!posAcc) return null;
+        const normAcc = prim.attributes.NORMAL !== undefined
+          ? readAccessor(gltf, buffers, prim.attributes.NORMAL) : null;
+        const colAcc = prim.attributes.COLOR_0 !== undefined
+          ? readAccessor(gltf, buffers, prim.attributes.COLOR_0) : null;
+        const idxAcc = prim.indices !== undefined
+          ? readAccessor(gltf, buffers, prim.indices) : null;
+
+        let baseColor = [195, 205, 220];
+        if (prim.material !== undefined && materials[prim.material]) {
+          const pbr = materials[prim.material].pbrMetallicRoughness;
+          if (pbr && pbr.baseColorFactor) {
+            baseColor = [
+              Math.round(Math.min(1, pbr.baseColorFactor[0]) * 255),
+              Math.round(Math.min(1, pbr.baseColorFactor[1]) * 255),
+              Math.round(Math.min(1, pbr.baseColorFactor[2]) * 255),
+            ];
+          }
+        }
+        return { posAcc, normAcc, colAcc, idxAcc, baseColor };
+      }).filter(Boolean);
+    });
+
+    // Decode animations (TRS channels)
+    const animations = (gltf.animations || []).map((anim, ai) => {
+      let maxTime = 0;
+      const samplers = (anim.samplers || []).map(s => {
+        const input = readAccessor(gltf, buffers, s.input);
+        const output = readAccessor(gltf, buffers, s.output);
+        if (input.count > 0) maxTime = Math.max(maxTime, input.data[input.count - 1]);
+        return { input, output, interp: s.interpolation || 'LINEAR' };
+      });
+      const channels = (anim.channels || []).filter(ch => ch.target && ch.target.node !== undefined).map(ch => ({
+        node: ch.target.node,
+        path: ch.target.path,
+        sampler: samplers[ch.sampler],
+      }));
+      return { name: anim.name || ('Clip_' + (ai + 1)), maxTime: maxTime || 1, channels };
+    });
+
+    function sampleChannel(sampler, timeSec, isQuat) {
+      const inp = sampler.input.data;
+      const out = sampler.output.data;
+      const nc = sampler.output.numComp;
+      const n = sampler.input.count;
+      if (n === 0) return null;
+      if (n === 1 || timeSec <= inp[0]) return Array.from(out.subarray(0, nc));
+      if (timeSec >= inp[n - 1]) return Array.from(out.subarray((n - 1) * nc, n * nc));
+      let i = 0;
+      while (i + 1 < n && inp[i + 1] < timeSec) i++;
+      const t0 = inp[i], t1 = inp[i + 1];
+      const frac = t1 > t0 ? (timeSec - t0) / (t1 - t0) : 0;
+      const a = Array.from(out.subarray(i * nc, (i + 1) * nc));
+      if (sampler.interp === 'STEP') return a;
+      const b = Array.from(out.subarray((i + 1) * nc, (i + 2) * nc));
+      if (isQuat) return M3.quatSlerp(a, b, frac);
+      return a.map((v, k) => v + (b[k] - v) * frac);
+    }
+
+    function evaluateRaw(animObj, normTime) {
+      const trs = nodes.map(nd => ({
+        t: nd.translation ? nd.translation.slice() : [0, 0, 0],
+        r: nd.rotation ? nd.rotation.slice() : [0, 0, 0, 1],
+        s: nd.scale ? nd.scale.slice() : [1, 1, 1],
+        mat: nd.matrix ? new Float32Array(nd.matrix) : null,
+      }));
+      if (animObj) {
+        const timeSec = normTime * animObj.maxTime;
+        for (const ch of animObj.channels) {
+          const st = trs[ch.node];
+          if (!st) continue;
+          const val = sampleChannel(ch.sampler, timeSec, ch.path === 'rotation');
+          if (!val) continue;
+          if (ch.path === 'translation') { st.t = val; st.mat = null; }
+          else if (ch.path === 'rotation') { st.r = val; st.mat = null; }
+          else if (ch.path === 'scale') { st.s = val; st.mat = null; }
+        }
+      }
+      const tris = [];
+      function visit(nodeIdx, parentMat) {
+        const nd = nodes[nodeIdx];
+        if (!nd) return;
+        const st = trs[nodeIdx];
+        const local = st.mat || M3.mat4FromTRS(st.t, st.r, st.s);
+        const world = M3.mat4Mul(parentMat, local);
+        if (nd.mesh !== undefined && decodedMeshes[nd.mesh]) {
+          for (const prim of decodedMeshes[nd.mesh]) {
+            const pData = prim.posAcc.data;
+            const nData = prim.normAcc ? prim.normAcc.data : null;
+            const cData = prim.colAcc ? prim.colAcc.data : null;
+            const cComp = prim.colAcc ? prim.colAcc.numComp : 0;
+            const triCount = prim.idxAcc ? Math.floor(prim.idxAcc.count / 3) : Math.floor(prim.posAcc.count / 3);
+            for (let t = 0; t < triCount; t++) {
+              const i0 = prim.idxAcc ? prim.idxAcc.data[t*3] : t*3;
+              const i1 = prim.idxAcc ? prim.idxAcc.data[t*3+1] : t*3+1;
+              const i2 = prim.idxAcc ? prim.idxAcc.data[t*3+2] : t*3+2;
+              const v0 = M3.transformPoint(world, [pData[i0*3], pData[i0*3+1], pData[i0*3+2]]);
+              const v1 = M3.transformPoint(world, [pData[i1*3], pData[i1*3+1], pData[i1*3+2]]);
+              const v2 = M3.transformPoint(world, [pData[i2*3], pData[i2*3+1], pData[i2*3+2]]);
+              const fn = M3.norm(M3.cross(M3.sub(v1, v0), M3.sub(v2, v0)));
+              const n0 = nData ? M3.transformDir(world, [nData[i0*3], nData[i0*3+1], nData[i0*3+2]]) : fn;
+              const n1 = nData ? M3.transformDir(world, [nData[i1*3], nData[i1*3+1], nData[i1*3+2]]) : fn;
+              const n2 = nData ? M3.transformDir(world, [nData[i2*3], nData[i2*3+1], nData[i2*3+2]]) : fn;
+              let col = prim.baseColor;
+              if (cData) {
+                col = [
+                  Math.round(Math.min(1, cData[i0 * cComp]) * 255),
+                  Math.round(Math.min(1, cData[i0 * cComp + 1]) * 255),
+                  Math.round(Math.min(1, cData[i0 * cComp + 2]) * 255),
+                ];
+              }
+              tris.push({ v0, v1, v2, n0, n1, n2, color: col, spec: 0.35 });
+            }
+          }
+        }
+        if (nd.children) {
+          for (const ch of nd.children) visit(ch, world);
+        }
+      }
+      const id = M3.mat4Identity();
+      for (const r of rootNodes) visit(r, id);
+      return tris;
+    }
+
+    const refTris = evaluateRaw(animations[0] || null, 0);
+    if (!refTris.length) throw new Error('GLB/GLTF contains no renderable triangles.');
+    const refBounds = computeBounds(refTris);
+    const clipNames = animations.length ? animations.map(a => a.name) : ['Turntable', 'Float'];
+
+    return {
+      id: 'custom_glb_' + Date.now(),
+      name,
+      clips: clipNames,
+      radius: 1.0,
+      yCenter: 0,
+      triCount: refTris.length,
+      sample(clip, t) {
+        if (animations.length) {
+          const anim = animations.find(a => a.name === clip) || animations[0];
+          return normalizeTris(evaluateRaw(anim, t), refBounds);
+        }
+        const norm = normalizeTris(refTris, refBounds);
+        if (clip === 'Float') {
+          const dy = Math.sin(t * Math.PI * 2) * 0.08;
+          return norm.map(tr => ({
+            ...tr,
+            v0: [tr.v0[0], tr.v0[1] + dy, tr.v0[2]],
+            v1: [tr.v1[0], tr.v1[1] + dy, tr.v1[2]],
+            v2: [tr.v2[0], tr.v2[1] + dy, tr.v2[2]],
+          }));
+        }
+        return norm;
+      },
+    };
+  }
+
+  return { parseOBJ, parseMTL, parseGLBOrGLTF };
+})();
+
+// SpriteTurn 3D — Deterministic 3D-to-Pixel-Art Rasterizer, Normal Map & Post-Processing
+const RENDERER = (() => {
+  const PALETTES = {
+    endesga32: {
+      name: 'Endesga 32',
+      colors: [
+        '#be4a2f','#d77643','#ead4aa','#e4a672','#b86f50','#733e39','#3e2731','#a22633',
+        '#e43b44','#f77622','#feae34','#fee761','#63c74d','#3e8948','#265c42','#193c3e',
+        '#124e89','#0099db','#2ce8f5','#ffffff','#c0cbdc','#8b9bb4','#5a6988','#3a4466',
+        '#262b44','#181425','#ff0044','#68386c','#b55088','#f6757a','#e8b796','#c28569',
+      ],
+    },
+    pico8: {
+      name: 'PICO-8 (16)',
+      colors: [
+        '#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8',
+        '#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa',
+      ],
+    },
+    sweetie16: {
+      name: 'Sweetie 16',
+      colors: [
+        '#1a1c2c','#5d275d','#b13e53','#ef7d57','#ffcd75','#a7f070','#38b764','#257179',
+        '#29366f','#3b5dc9','#41a6f6','#73eff7','#f4f4f4','#94b0c2','#566c86','#333c57',
+      ],
+    },
+    gameboy4: {
+      name: 'GameBoy 4',
+      colors: ['#0f380f','#306230','#8bac0f','#9bbc0f'],
+    },
+    resurrect64: {
+      name: 'Resurrect 64',
+      colors: [
+        '#2e222f','#3e3546','#625565','#966c6c','#ab947a','#694f62','#7f708a','#9babb2',
+        '#c7dcd0','#ffffff','#6e2727','#b33831','#ea4f36','#f57d4a','#ae2334','#e83b3b',
+        '#fb6b1d','#f79617','#f9c22b','#7a3045','#9e4539','#cd683d','#e6904e','#fbb954',
+        '#4c3e24','#676633','#a2a947','#d5e04b','#fbff86','#165a4c','#239063','#1ebc73',
+        '#91db69','#cddf6c','#313638','#374e4a','#547e64','#92a984','#b2ba90','#0b5e65',
+        '#0b8a8f','#0eaf9b','#30e1b9','#8ff8e2','#323353','#484a77','#4d65b4','#4d9be6',
+        '#8fd3ff','#45293f','#6b3e75','#905ea9','#a884f3','#eaaded','#753c54','#a24b6f',
+        '#cf657f','#ed8099','#831c5d','#c32454','#f04f78','#f68181','#fca790','#fdcbb0',
+      ],
+    },
+    dawnbringer16: {
+      name: 'DawnBringer 16',
+      colors: [
+        '#140c1c','#442434','#30346d','#4e4a4e','#854c30','#346524','#d04648','#757161',
+        '#597dce','#d27d2c','#8595a1','#6daa2c','#d2aa99','#6dc2ca','#dad45e','#deeed6',
+      ],
+    },
+    auto16: { name: 'Auto Median-Cut (16)', colors: null, autoCount: 16 },
+    full: { name: 'Full Color (No Quantize)', colors: null, autoCount: 0 },
+  };
+
+  const BAYER2 = [[0, 2], [3, 1]];
+  const BAYER4 = [
+    [ 0,  8,  2, 10],
+    [12,  4, 14,  6],
+    [ 3, 11,  1,  9],
+    [15,  7, 13,  5],
+  ];
+
+  function parseHexPalette(hexList) {
+    const out = [];
+    for (const raw of hexList) {
+      const h = raw.trim().replace(/^#/, '');
+      if (/^[0-9a-fA-F]{6}$/.test(h)) {
+        out.push([
+          parseInt(h.slice(0, 2), 16),
+          parseInt(h.slice(2, 4), 16),
+          parseInt(h.slice(4, 6), 16),
+        ]);
+      }
+    }
+    return out;
+  }
+
+  function medianCutPalette(rgba, count) {
+    const samples = [];
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (rgba[i + 3] >= 128) samples.push([rgba[i], rgba[i + 1], rgba[i + 2]]);
+    }
+    if (!samples.length) return [[20, 20, 28], [220, 220, 230]];
+    let buckets = [samples];
+    while (buckets.length < count) {
+      let bestIdx = -1, bestRange = -1, bestChan = 0;
+      for (let bi = 0; bi < buckets.length; bi++) {
+        const b = buckets[bi];
+        if (b.length < 2) continue;
+        for (let c = 0; c < 3; c++) {
+          let mn = 255, mx = 0;
+          for (const p of b) { if (p[c] < mn) mn = p[c]; if (p[c] > mx) mx = p[c]; }
+          if (mx - mn > bestRange) { bestRange = mx - mn; bestIdx = bi; bestChan = c; }
+        }
+      }
+      if (bestIdx < 0 || bestRange === 0) break;
+      const b = buckets.splice(bestIdx, 1)[0];
+      b.sort((a, d) => a[bestChan] - d[bestChan]);
+      const mid = b.length >> 1;
+      buckets.push(b.slice(0, mid), b.slice(mid));
+    }
+    return buckets.map(b => {
+      let r = 0, g = 0, bl = 0;
+      for (const p of b) { r += p[0]; g += p[1]; bl += p[2]; }
+      return [Math.round(r / b.length), Math.round(g / b.length), Math.round(bl / b.length)];
+    });
+  }
+
+  function nearestColor(r, g, b, pal) {
+    let best = pal[0], bestD = Infinity;
+    for (let i = 0; i < pal.length; i++) {
+      const c = pal[i];
+      const dr = r - c[0], dg = g - c[1], db = b - c[2];
+      const d = dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114;
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  }
+
+  function getDirectionNames(count) {
+    if (count === 1) return ['Front'];
+    if (count === 4) return ['S', 'W', 'N', 'E'];
+    if (count === 8) return ['S', 'SW', 'W', 'NW', 'N', 'NE', 'E', 'SE'];
+    if (count === 16) return ['S','SSW','SW','WSW','W','WNW','NW','NNW','N','NNE','NE','ENE','E','ESE','SE','SSE'];
+    return Array.from({ length: count }, (_, i) => 'Dir_' + String(i).padStart(2, '0'));
+  }
+
+  function renderFrame(tris, opts) {
+    const W = opts.size;
+    const H = opts.size;
+    const color = new Uint8ClampedArray(W * H * 4);
+    const normal = new Uint8ClampedArray(W * H * 4);
+    const zbuf = new Float32Array(W * H);
+    zbuf.fill(-Infinity);
+
+    const yawRad = (opts.yawDeg * Math.PI) / 180;
+    const pitchRad = (opts.pitchDeg * Math.PI) / 180;
+    const rotY = M3.mat4RotateY(yawRad);
+    const rotX = M3.mat4RotateX(pitchRad);
+    const viewMat = M3.mat4Mul(rotX, rotY);
+
+    const lAz = ((opts.lightAzimuth ?? 35) * Math.PI) / 180;
+    const lEl = ((opts.lightElevation ?? 48) * Math.PI) / 180;
+    const lightDir = M3.norm([
+      Math.cos(lEl) * Math.sin(lAz),
+      Math.sin(lEl),
+      Math.cos(lEl) * Math.cos(lAz),
+    ]);
+    const halfVec = M3.norm(M3.add(lightDir, [0, 0, 1]));
+
+    const zoom = opts.zoom ?? 1.0;
+    const yOff = opts.yOffset ?? 0;
+    const scalePx = (W * 0.44) * zoom;
+    const halfW = W * 0.5;
+    const halfH = H * 0.5;
+    const celBands = opts.celBands ?? 4;
+    const ambient = opts.ambient ?? 0.28;
+    const useSpec = opts.specular !== false;
+
+    for (let ti = 0; ti < tris.length; ti++) {
+      const tr = tris[ti];
+      const p0 = M3.transformPoint(viewMat, [tr.v0[0], tr.v0[1] - (opts.yCenter || 0), tr.v0[2]]);
+      const p1 = M3.transformPoint(viewMat, [tr.v1[0], tr.v1[1] - (opts.yCenter || 0), tr.v1[2]]);
+      const p2 = M3.transformPoint(viewMat, [tr.v2[0], tr.v2[1] - (opts.yCenter || 0), tr.v2[2]]);
+
+      const x0 = halfW + p0[0] * scalePx;
+      const y0 = halfH - (p0[1] + yOff) * scalePx;
+      const x1 = halfW + p1[0] * scalePx;
+      const y1 = halfH - (p1[1] + yOff) * scalePx;
+      const x2 = halfW + p2[0] * scalePx;
+      const y2 = halfH - (p2[1] + yOff) * scalePx;
+
+      const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+      if (Math.abs(area) < 1e-5) continue;
+
+      const vn0 = M3.transformDir(viewMat, tr.n0);
+      const vn1 = M3.transformDir(viewMat, tr.n1);
+      const vn2 = M3.transformDir(viewMat, tr.n2);
+      const faceN = M3.norm(M3.cross(M3.sub(p1, p0), M3.sub(p2, p0)));
+      if (faceN[2] < -0.05 && area > 0) continue;
+
+      const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+      const maxX = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)));
+      const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+      const maxY = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
+      const invArea = 1 / area;
+      const baseCol = tr.color;
+      const specAmt = tr.spec ?? 0.3;
+
+      for (let py = minY; py <= maxY; py++) {
+        const sy = py + 0.5;
+        for (let px = minX; px <= maxX; px++) {
+          const sx = px + 0.5;
+          const w0 = ((x1 - sx) * (y2 - sy) - (y1 - sy) * (x2 - sx)) * invArea;
+          const w1 = ((x2 - sx) * (y0 - sy) - (y2 - sy) * (x0 - sx)) * invArea;
+          const w2 = 1 - w0 - w1;
+          if (w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4) continue;
+
+          const z = w0 * p0[2] + w1 * p1[2] + w2 * p2[2];
+          const idx = py * W + px;
+          if (z <= zbuf[idx]) continue;
+          zbuf[idx] = z;
+
+          let nx = w0 * vn0[0] + w1 * vn1[0] + w2 * vn2[0];
+          let ny = w0 * vn0[1] + w1 * vn1[1] + w2 * vn2[1];
+          let nz = w0 * vn0[2] + w1 * vn1[2] + w2 * vn2[2];
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+          let ndl = Math.max(0, nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]);
+          if (celBands >= 2) {
+            ndl = Math.floor(ndl * celBands + 0.0001) / (celBands - 1);
+            if (ndl > 1) ndl = 1;
+          }
+          let lit = ambient + (1 - ambient) * ndl;
+
+          let specAdd = 0;
+          if (useSpec && specAmt > 0.05) {
+            const ndh = Math.max(0, nx * halfVec[0] + ny * halfVec[1] + nz * halfVec[2]);
+            let sp = Math.pow(ndh, 20) * specAmt;
+            if (celBands >= 2) sp = sp > 0.22 ? 0.28 : 0;
+            specAdd = sp * 255;
+          }
+
+          const o = idx * 4;
+          color[o]     = Math.max(0, Math.min(255, Math.round(baseCol[0] * lit + specAdd)));
+          color[o + 1] = Math.max(0, Math.min(255, Math.round(baseCol[1] * lit + specAdd)));
+          color[o + 2] = Math.max(0, Math.min(255, Math.round(baseCol[2] * lit + specAdd)));
+          color[o + 3] = 255;
+
+          normal[o]     = Math.max(0, Math.min(255, Math.round((nx * 0.5 + 0.5) * 255)));
+          normal[o + 1] = Math.max(0, Math.min(255, Math.round((ny * 0.5 + 0.5) * 255)));
+          normal[o + 2] = Math.max(0, Math.min(255, Math.round((nz * 0.5 + 0.5) * 255)));
+          normal[o + 3] = 255;
+        }
+      }
+    }
+
+    return { color, normal, width: W, height: H };
+  }
+
+  function applyPostProcess(frame, opts, sharedPalette) {
+    const W = frame.width, H = frame.height;
+    const out = new Uint8ClampedArray(frame.color);
+
+    const pal = sharedPalette;
+    if (pal && pal.length > 0) {
+      const ditherMode = opts.ditherMode || 'none';
+      const ditherAmt = ((opts.ditherStrength ?? 35) / 100) * 56;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const o = (y * W + x) * 4;
+          if (out[o + 3] < 128) continue;
+          let bias = 0;
+          if (ditherMode === 'bayer2') {
+            bias = (BAYER2[y & 1][x & 1] / 4 - 0.375) * ditherAmt;
+          } else if (ditherMode === 'bayer4') {
+            bias = (BAYER4[y & 3][x & 3] / 16 - 0.46875) * ditherAmt;
+          }
+          const r = Math.max(0, Math.min(255, out[o] + bias));
+          const g = Math.max(0, Math.min(255, out[o + 1] + bias));
+          const b = Math.max(0, Math.min(255, out[o + 2] + bias));
+          const q = nearestColor(r, g, b, pal);
+          out[o] = q[0]; out[o + 1] = q[1]; out[o + 2] = q[2]; out[o + 3] = 255;
+        }
+      }
+    }
+
+    const outlineMode = opts.outlineMode || 'none';
+    if (outlineMode !== 'none') {
+      const origAlpha = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) origAlpha[i] = out[i * 4 + 3] >= 128 ? 1 : 0;
+
+      const customCol = parseHexPalette([opts.outlineColor || '#140c1c'])[0] || [20, 12, 28];
+      const dirs4 = [[1,0],[-1,0],[0,1],[0,-1]];
+      const dirs8 = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+      const dirs = outlineMode === '8dark' ? dirs8 : dirs4;
+
+      const normalCopy = new Uint8ClampedArray(frame.normal);
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const idx = y * W + x;
+          if (origAlpha[idx]) continue;
+          let hit = false, nr = 0, ng = 0, nb = 0, cnt = 0;
+          for (const [dx, dy] of dirs) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < W && ny >= 0 && ny < H && origAlpha[ny * W + nx]) {
+              hit = true;
+              const no = (ny * W + nx) * 4;
+              nr += out[no]; ng += out[no + 1]; nb += out[no + 2]; cnt++;
+            }
+          }
+          if (!hit) continue;
+          const o = idx * 4;
+          if (outlineMode === 'selective') {
+            let r = Math.round((nr / cnt) * 0.32);
+            let g = Math.round((ng / cnt) * 0.30);
+            let b = Math.round((nb / cnt) * 0.36);
+            if (pal && pal.length) { const q = nearestColor(r, g, b, pal); r = q[0]; g = q[1]; b = q[2]; }
+            out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 255;
+          } else if (outlineMode === 'custom') {
+            out[o] = customCol[0]; out[o + 1] = customCol[1]; out[o + 2] = customCol[2]; out[o + 3] = 255;
+          } else {
+            out[o] = 16; out[o + 1] = 18; out[o + 2] = 26; out[o + 3] = 255;
+          }
+          normalCopy[o] = 128; normalCopy[o + 1] = 128; normalCopy[o + 2] = 255; normalCopy[o + 3] = 255;
+        }
+      }
+      return { color: out, normal: normalCopy, width: W, height: H };
+    }
+
+    return { color: out, normal: frame.normal, width: W, height: H };
+  }
+
+  function resolvePalette(opts, rawFrames) {
+    if (opts.paletteId === 'custom') {
+      const parsed = parseHexPalette((opts.customPalette || '').split(/[\s,;]+/));
+      return parsed.length >= 2 ? parsed : parseHexPalette(PALETTES.endesga32.colors);
+    }
+    const p = PALETTES[opts.paletteId] || PALETTES.endesga32;
+    if (p.colors) return parseHexPalette(p.colors);
+    if (p.autoCount > 0 && rawFrames && rawFrames.length) {
+      const total = rawFrames.slice(0, Math.min(8, rawFrames.length));
+      const merged = new Uint8ClampedArray(total.length * total[0].color.length);
+      total.forEach((f, idx) => merged.set(f.color, idx * f.color.length));
+      return medianCutPalette(merged, p.autoCount);
+    }
+    return null;
+  }
+
+  function renderSpriteSheet(model, opts) {
+    const dirs = opts.directions;
+    const frames = opts.frames;
+    const size = opts.size;
+    const pad = opts.padding || 0;
+    const startAngle = opts.startAngle || 0;
+    const cw = opts.clockwise !== false ? 1 : -1;
+
+    const clipTris = [];
+    for (let f = 0; f < frames; f++) {
+      const t = frames > 1 ? f / frames : 0;
+      clipTris.push(model.sample(opts.clip, t));
+    }
+
+    const rawGrid = [];
+    for (let d = 0; d < dirs; d++) {
+      const yawDeg = startAngle + cw * (d * 360) / dirs;
+      for (let f = 0; f < frames; f++) {
+        rawGrid.push(renderFrame(clipTris[f], { ...opts, yawDeg, yCenter: model.yCenter || 0 }));
+      }
+    }
+
+    const palette = resolvePalette(opts, rawGrid);
+
+    const sheetW = frames * size + Math.max(0, frames - 1) * pad;
+    const sheetH = dirs * size + Math.max(0, dirs - 1) * pad;
+
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = sheetW; colorCanvas.height = sheetH;
+    const cCtx = colorCanvas.getContext('2d');
+
+    const normalCanvas = document.createElement('canvas');
+    normalCanvas.width = sheetW; normalCanvas.height = sheetH;
+    const nCtx = normalCanvas.getContext('2d');
+
+    const processedFrames = [];
+    for (let d = 0; d < dirs; d++) {
+      for (let f = 0; f < frames; f++) {
+        const raw = rawGrid[d * frames + f];
+        const proc = applyPostProcess(raw, opts, palette);
+        processedFrames.push(proc);
+        const ox = f * (size + pad);
+        const oy = d * (size + pad);
+        cCtx.putImageData(new ImageData(proc.color, size, size), ox, oy);
+        nCtx.putImageData(new ImageData(proc.normal, size, size), ox, oy);
+      }
+    }
+
+    return {
+      colorCanvas,
+      normalCanvas,
+      processedFrames,
+      sheetWidth: sheetW,
+      sheetHeight: sheetH,
+      directions: dirs,
+      framesPerDirection: frames,
+      frameSize: size,
+      padding: pad,
+      directionNames: getDirectionNames(dirs),
+    };
+  }
+
+  return { PALETTES, getDirectionNames, renderFrame, renderSpriteSheet, parseHexPalette };
+})();
+
+// SpriteTurn 3D — Unity Manifest JSON, Godot 4 .tres, Aseprite JSON & Pure-JS GIF89a Encoder
+const EXPORTERS = (() => {
+  function sanitizeName(s) {
+    return (s || 'sprite').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'sprite';
+  }
+
+  function buildUnityManifest(sheet, opts) {
+    const modelSlug = sanitizeName(opts.modelName);
+    const clipSlug = sanitizeName(opts.clip);
+    const pivotX = opts.pivotX ?? 0.5;
+    const pivotY = opts.pivotY ?? 0.1;
+    const frames = [];
+    for (let d = 0; d < sheet.directions; d++) {
+      const dirName = sheet.directionNames[d];
+      for (let f = 0; f < sheet.framesPerDirection; f++) {
+        const x = f * (sheet.frameSize + sheet.padding);
+        const yTopLeft = d * (sheet.frameSize + sheet.padding);
+        const yUnityBottomLeft = sheet.sheetHeight - yTopLeft - sheet.frameSize;
+        frames.push({
+          name: modelSlug + '_' + clipSlug + '_' + dirName + '_' + String(f).padStart(2, '0'),
+          directionIndex: d,
+          directionName: dirName,
+          frameIndex: f,
+          x: x,
+          y: yTopLeft,
+          unityY: yUnityBottomLeft,
+          width: sheet.frameSize,
+          height: sheet.frameSize,
+          pivotX: pivotX,
+          pivotY: pivotY,
+        });
+      }
+    }
+    return {
+      schemaVersion: 1,
+      tool: 'SpriteTurn 3D v1.0',
+      modelName: opts.modelName,
+      clipName: opts.clip,
+      spriteSheetFile: modelSlug + '_' + clipSlug + '_sheet.png',
+      normalMapFile: modelSlug + '_' + clipSlug + '_normal.png',
+      hasNormalMap: true,
+      frameWidth: sheet.frameSize,
+      frameHeight: sheet.frameSize,
+      padding: sheet.padding,
+      directions: sheet.directions,
+      framesPerDirection: sheet.framesPerDirection,
+      fps: opts.fps || 8,
+      pivotX: pivotX,
+      pivotY: pivotY,
+      sheetWidth: sheet.sheetWidth,
+      sheetHeight: sheet.sheetHeight,
+      directionNames: sheet.directionNames,
+      frames: frames,
+    };
+  }
+
+  function buildGodotTres(sheet, opts) {
+    const modelSlug = sanitizeName(opts.modelName);
+    const clipSlug = sanitizeName(opts.clip);
+    const texFile = modelSlug + '_' + clipSlug + '_sheet.png';
+    const fps = opts.fps || 8;
+    const lines = [];
+    const totalSub = sheet.directions * sheet.framesPerDirection;
+    lines.push('[gd_resource type="SpriteFrames" load_steps=' + (totalSub + 2) + ' format=3]');
+    lines.push('');
+    lines.push('[ext_resource type="Texture2D" path="res://' + texFile + '" id="1_sheet"]');
+    lines.push('');
+
+    let subIdx = 1;
+    const dirSubIds = [];
+    for (let d = 0; d < sheet.directions; d++) {
+      const ids = [];
+      for (let f = 0; f < sheet.framesPerDirection; f++) {
+        const id = 'AtlasTexture_' + (subIdx++);
+        const x = f * (sheet.frameSize + sheet.padding);
+        const y = d * (sheet.frameSize + sheet.padding);
+        lines.push('[sub_resource type="AtlasTexture" id="' + id + '"]');
+        lines.push('atlas = ExtResource("1_sheet")');
+        lines.push('region = Rect2(' + x + ', ' + y + ', ' + sheet.frameSize + ', ' + sheet.frameSize + ')');
+        lines.push('');
+        ids.push(id);
+      }
+      dirSubIds.push(ids);
+    }
+
+    lines.push('[resource]');
+    lines.push('animations = [');
+    for (let d = 0; d < sheet.directions; d++) {
+      const animName = clipSlug.toLowerCase() + '_' + sheet.directionNames[d].toLowerCase();
+      const frameEntries = dirSubIds[d].map(id => '{\n"duration": 1.0,\n"texture": SubResource("' + id + '")\n}').join(', ');
+      const comma = d < sheet.directions - 1 ? ',' : '';
+      lines.push('{\n"frames": [' + frameEntries + '],\n"loop": true,\n"name": &"' + animName + '",\n"speed": ' + fps.toFixed(1) + '\n}' + comma);
+    }
+    lines.push(']');
+    return lines.join('\n') + '\n';
+  }
+
+  function buildAsepriteJson(sheet, opts) {
+    const modelSlug = sanitizeName(opts.modelName);
+    const clipSlug = sanitizeName(opts.clip);
+    const durationMs = Math.max(16, Math.round(1000 / (opts.fps || 8)));
+    const frames = {};
+    const frameTags = [];
+    let globalIdx = 0;
+    for (let d = 0; d < sheet.directions; d++) {
+      const dirName = sheet.directionNames[d];
+      const from = globalIdx;
+      for (let f = 0; f < sheet.framesPerDirection; f++) {
+        const x = f * (sheet.frameSize + sheet.padding);
+        const y = d * (sheet.frameSize + sheet.padding);
+        const key = modelSlug + '_' + clipSlug + '_' + dirName + '_' + String(f).padStart(2, '0') + '.png';
+        frames[key] = {
+          frame: { x: x, y: y, w: sheet.frameSize, h: sheet.frameSize },
+          rotated: false,
+          trimmed: false,
+          spriteSourceSize: { x: 0, y: 0, w: sheet.frameSize, h: sheet.frameSize },
+          sourceSize: { w: sheet.frameSize, h: sheet.frameSize },
+          duration: durationMs,
+        };
+        globalIdx++;
+      }
+      frameTags.push({
+        name: clipSlug + '_' + dirName,
+        from: from,
+        to: globalIdx - 1,
+        direction: 'forward',
+      });
+    }
+    return {
+      frames: frames,
+      meta: {
+        app: 'SpriteTurn 3D v1.0',
+        version: '1.0',
+        image: modelSlug + '_' + clipSlug + '_sheet.png',
+        format: 'RGBA8888',
+        size: { w: sheet.sheetWidth, h: sheet.sheetHeight },
+        scale: '1',
+        frameTags: frameTags,
+      },
+    };
+  }
+
+  function encodeGIF(rgbaFrames, width, height, delayCs = 12) {
+    const colorMap = new Map();
+    const palette = [[0, 0, 0]];
+    const indexedFrames = rgbaFrames.map(rgba => {
+      const idxArr = new Uint8Array(width * height);
+      for (let i = 0; i < width * height; i++) {
+        const o = i * 4;
+        if (rgba[o + 3] < 128) { idxArr[i] = 0; continue; }
+        const r = rgba[o], g = rgba[o + 1], b = rgba[o + 2];
+        const key = (r << 16) | (g << 8) | b;
+        let ci = colorMap.get(key);
+        if (ci === undefined) {
+          if (palette.length < 256) {
+            ci = palette.length;
+            palette.push([r, g, b]);
+            colorMap.set(key, ci);
+          } else {
+            let best = 1, bestD = Infinity;
+            for (let p = 1; p < palette.length; p++) {
+              const dr = r - palette[p][0], dg = g - palette[p][1], db = b - palette[p][2];
+              const d = dr*dr + dg*dg + db*db;
+              if (d < bestD) { bestD = d; best = p; }
+            }
+            ci = best;
+          }
+        }
+        idxArr[i] = ci;
+      }
+      return idxArr;
+    });
+
+    const out = [];
+    const writeStr = s => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+    const writeU16 = v => { out.push(v & 0xff, (v >> 8) & 0xff); };
+
+    writeStr('GIF89a');
+    writeU16(width);
+    writeU16(height);
+    out.push(0xF7, 0x00, 0x00);
+
+    for (let i = 0; i < 256; i++) {
+      const c = palette[i] || [0, 0, 0];
+      out.push(c[0], c[1], c[2]);
+    }
+
+    out.push(0x21, 0xFF, 0x0B);
+    writeStr('NETSCAPE2.0');
+    out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+    function lzwEncode(indices, minCodeSize) {
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      let codeSize = minCodeSize + 1;
+      let nextCode = eoiCode + 1;
+      let dict = new Map();
+
+      const bytes = [];
+      let bitBuf = 0, bitCnt = 0;
+      const emit = code => {
+        bitBuf |= (code << bitCnt);
+        bitCnt += codeSize;
+        while (bitCnt >= 8) {
+          bytes.push(bitBuf & 0xff);
+          bitBuf >>= 8;
+          bitCnt -= 8;
+        }
+      };
+
+      emit(clearCode);
+      let prefix = indices[0];
+      for (let i = 1; i < indices.length; i++) {
+        const k = indices[i];
+        const key = (prefix << 8) | k;
+        const found = dict.get(key);
+        if (found !== undefined) {
+          prefix = found;
+        } else {
+          emit(prefix);
+          if (nextCode < 4096) {
+            dict.set(key, nextCode++);
+            if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+          } else {
+            emit(clearCode);
+            dict = new Map();
+            codeSize = minCodeSize + 1;
+            nextCode = eoiCode + 1;
+          }
+          prefix = k;
+        }
+      }
+      emit(prefix);
+      emit(eoiCode);
+      if (bitCnt > 0) bytes.push(bitBuf & 0xff);
+      return bytes;
+    }
+
+    for (const idxArr of indexedFrames) {
+      out.push(0x21, 0xF9, 0x04, 0x09);
+      writeU16(delayCs);
+      out.push(0x00, 0x00);
+
+      out.push(0x2C);
+      writeU16(0); writeU16(0); writeU16(width); writeU16(height);
+      out.push(0x00);
+
+      const minCodeSize = 8;
+      out.push(minCodeSize);
+      const lzw = lzwEncode(idxArr, minCodeSize);
+      for (let i = 0; i < lzw.length; i += 255) {
+        const chunk = lzw.slice(i, Math.min(i + 255, lzw.length));
+        out.push(chunk.length);
+        for (let j = 0; j < chunk.length; j++) out.push(chunk[j]);
+      }
+      out.push(0x00);
+    }
+
+    out.push(0x3B);
+    return new Uint8Array(out);
+  }
+
+  function buildStripCanvas(sheet, dirIndex) {
+    const size = sheet.frameSize;
+    const pad = sheet.padding;
+    const frames = sheet.framesPerDirection;
+    const c = document.createElement('canvas');
+    c.width = frames * size + Math.max(0, frames - 1) * pad;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const sy = dirIndex * (size + pad);
+    ctx.drawImage(sheet.colorCanvas, 0, sy, c.width, size, 0, 0, c.width, size);
+    return c;
+  }
+
+  return { sanitizeName, buildUnityManifest, buildGodotTres, buildAsepriteJson, encodeGIF, buildStripCanvas };
+})();
+
+// SpriteTurn 3D — Main Studio Controller
+(() => {
+  const models = BUILTIN_MODELS.slice();
+  const state = {
+    modelIndex: 0,
+    clip: BUILTIN_MODELS[0].clips[0],
+    size: 64,
+    directions: 8,
+    frames: IS_LITE ? 4 : 6,
+    fps: 8,
+    pitchDeg: 35.5,
+    zoom: 1.05,
+    yOffset: 0,
+    startAngle: 0,
+    clockwise: true,
+    paletteId: 'endesga32',
+    customPalette: '#181425 #3a4466 #5a6988 #c0cbdc #ffffff #e43b44 #feae34 #63c74d',
+    ditherMode: 'bayer4',
+    ditherStrength: 30,
+    outlineMode: 'selective',
+    outlineColor: '#140c1c',
+    celBands: 4,
+    lightAzimuth: 35,
+    lightElevation: 48,
+    ambient: 0.28,
+    specular: true,
+    padding: 0,
+    pivotX: 0.5,
+    pivotY: 0.1,
+    activeDir: 0,
+    activeFrame: 0,
+    playing: true,
+    autoSpin: false,
+    sheetView: 'color',
+    showGrid: true,
+    bgClass: 'checker',
+  };
+
+  let currentSheet = null;
+  let lastTick = 0;
+  let spinTick = 0;
+  let pendingMtlText = '';
+  let toastTimer = null;
+
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function currentModel() { return models[state.modelIndex] || models[0]; }
+
+  function renderModelPills() {
+    const wrap = $('modelPills');
+    wrap.innerHTML = '';
+    models.forEach((m, idx) => {
+      const b = document.createElement('button');
+      b.className = 'pill' + (idx === state.modelIndex ? ' active' : '');
+      b.textContent = m.name;
+      b.onclick = () => selectModel(idx);
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderClipSelect() {
+    const sel = $('clipSelect');
+    const m = currentModel();
+    sel.innerHTML = '';
+    m.clips.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      sel.appendChild(opt);
+    });
+    if (!m.clips.includes(state.clip)) state.clip = m.clips[0];
+    sel.value = state.clip;
+  }
+
+  function renderSwatches() {
+    const bar = $('swatchBar');
+    bar.innerHTML = '';
+    let hexes = [];
+    if (state.paletteId === 'custom') {
+      hexes = state.customPalette.split(/[\s,;]+/).filter(x => /^#?[0-9a-fA-F]{6}$/.test(x));
+    } else if (RENDERER.PALETTES[state.paletteId] && RENDERER.PALETTES[state.paletteId].colors) {
+      hexes = RENDERER.PALETTES[state.paletteId].colors;
+    }
+    hexes.slice(0, 32).forEach(h => {
+      const d = document.createElement('div');
+      d.className = 'swatch';
+      d.style.background = h.startsWith('#') ? h : '#' + h;
+      bar.appendChild(d);
+    });
+  }
+
+  function renderDirStrip() {
+    const strip = $('dirStrip');
+    strip.innerHTML = '';
+    if (!currentSheet) return;
+    currentSheet.directionNames.forEach((name, idx) => {
+      const b = document.createElement('button');
+      b.className = 'dir-btn' + (idx === state.activeDir ? ' active' : '');
+      b.textContent = name;
+      b.onclick = () => { state.activeDir = idx; renderDirStrip(); drawLivePreview(); };
+      strip.appendChild(b);
+    });
+  }
+
+  function drawSheetPreview() {
+    if (!currentSheet) return;
+    const scale = currentSheet.frameSize <= 24 ? 3 : (currentSheet.frameSize <= 48 ? 2 : 1);
+    const drawOne = (srcCanvas, dstCanvas) => {
+      const w = srcCanvas.width * scale;
+      const h = srcCanvas.height * scale;
+      dstCanvas.width = w; dstCanvas.height = h;
+      const ctx = dstCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(srcCanvas, 0, 0, w, h);
+      if (state.showGrid) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1;
+        const step = (currentSheet.frameSize + currentSheet.padding) * scale;
+        const cell = currentSheet.frameSize * scale;
+        for (let d = 0; d < currentSheet.directions; d++) {
+          for (let f = 0; f < currentSheet.framesPerDirection; f++) {
+            ctx.strokeRect(f * step + 0.5, d * step + 0.5, cell - 1, cell - 1);
+          }
+        }
+      }
+    };
+    drawOne(currentSheet.colorCanvas, $('sheetColorPreview'));
+    drawOne(currentSheet.normalCanvas, $('sheetNormalPreview'));
+
+    $('sheetColorWrap').classList.toggle('hidden', state.sheetView === 'normal');
+    $('sheetNormalWrap').classList.toggle('hidden', state.sheetView === 'color');
+    const total = currentSheet.directions * currentSheet.framesPerDirection;
+    $('sheetStatsPill').textContent =
+      currentSheet.sheetWidth + ' × ' + currentSheet.sheetHeight + ' px · ' +
+      currentSheet.directions + '×' + currentSheet.framesPerDirection + ' (' + total + ' sprites)';
+  }
+
+  function drawLivePreview() {
+    if (!currentSheet) return;
+    if (state.activeDir >= currentSheet.directions) state.activeDir = 0;
+    if (state.activeFrame >= currentSheet.framesPerDirection) state.activeFrame = 0;
+    const sz = currentSheet.frameSize;
+    const pad = currentSheet.padding;
+    const sx = state.activeFrame * (sz + pad);
+    const sy = state.activeDir * (sz + pad);
+
+    const cCan = $('liveColorCanvas');
+    const nCan = $('liveNormalCanvas');
+    const cCtx = cCan.getContext('2d');
+    const nCtx = nCan.getContext('2d');
+    cCtx.imageSmoothingEnabled = false;
+    nCtx.imageSmoothingEnabled = false;
+    cCtx.clearRect(0, 0, cCan.width, cCan.height);
+    nCtx.clearRect(0, 0, nCan.width, nCan.height);
+    cCtx.drawImage(currentSheet.colorCanvas, sx, sy, sz, sz, 0, 0, cCan.width, cCan.height);
+    nCtx.drawImage(currentSheet.normalCanvas, sx, sy, sz, sz, 0, 0, nCan.width, nCan.height);
+
+    const dName = currentSheet.directionNames[state.activeDir] || '0';
+    $('liveFrameStat').textContent =
+      'Dir ' + dName + ' · Frame ' + (state.activeFrame + 1) + '/' + currentSheet.framesPerDirection;
+  }
+
+  function rebuildSheet() {
+    const m = currentModel();
+    const sample0 = m.sample(state.clip, 0);
+    $('triBadge').textContent = sample0.length + ' tris';
+    currentSheet = RENDERER.renderSpriteSheet(m, {
+      clip: state.clip,
+      size: state.size,
+      directions: state.directions,
+      frames: state.frames,
+      pitchDeg: state.pitchDeg,
+      zoom: state.zoom,
+      yOffset: state.yOffset,
+      startAngle: state.startAngle,
+      clockwise: state.clockwise,
+      paletteId: state.paletteId,
+      customPalette: state.customPalette,
+      ditherMode: state.ditherMode,
+      ditherStrength: state.ditherStrength,
+      outlineMode: state.outlineMode,
+      outlineColor: state.outlineColor,
+      celBands: state.celBands,
+      lightAzimuth: state.lightAzimuth,
+      lightElevation: state.lightElevation,
+      ambient: state.ambient,
+      specular: state.specular,
+      padding: state.padding,
+    });
+    if (state.activeDir >= currentSheet.directions) state.activeDir = 0;
+    if (state.activeFrame >= currentSheet.framesPerDirection) state.activeFrame = 0;
+    renderDirStrip();
+    drawLivePreview();
+    drawSheetPreview();
+  }
+
+  function selectModel(idx) {
+    state.modelIndex = idx;
+    state.activeDir = 0;
+    state.activeFrame = 0;
+    renderModelPills();
+    renderClipSelect();
+    rebuildSheet();
+  }
+
+  function requirePro(featureName) {
+    if (!IS_LITE) return false;
+    showToast(featureName + ' is in SpriteTurn 3D Full ($8.99 on Gumroad)');
+    return true;
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportMetaOpts() {
+    return {
+      modelName: currentModel().name,
+      clip: state.clip,
+      fps: state.fps,
+      pivotX: state.pivotX,
+      pivotY: state.pivotY,
+    };
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    // Check if an MTL file was provided alongside OBJ
+    const mtlFile = files.find(f => f.name.toLowerCase().endsWith('.mtl'));
+    if (mtlFile) pendingMtlText = await mtlFile.text();
+    const modelFile = files.find(f => /\.(obj|glb|gltf)$/i.test(f.name));
+    if (!modelFile) {
+      if (mtlFile) showToast('Loaded MTL colors — now drop the .OBJ file');
+      else showToast('Please select a .OBJ, .GLB, or .GLTF file');
+      return;
+    }
+    try {
+      const lower = modelFile.name.toLowerCase();
+      const cleanName = modelFile.name.replace(/\.[^.]+$/, '').slice(0, 18);
+      let loaded;
+      if (lower.endsWith('.obj')) {
+        const text = await modelFile.text();
+        loaded = MODEL_PARSERS.parseOBJ(text, pendingMtlText, cleanName);
+      } else {
+        const buf = await modelFile.arrayBuffer();
+        loaded = MODEL_PARSERS.parseGLBOrGLTF(buf, cleanName);
+      }
+      models.push(loaded);
+      selectModel(models.length - 1);
+      showToast('Loaded ' + modelFile.name + ' (' + loaded.triCount + ' tris)');
+    } catch (err) {
+      showToast('Load error: ' + err.message);
+    }
+  }
+
+  function wireControls() {
+    $('btnLoadModel').onclick = () => $('fileInput').click();
+    $('fileInput').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
+
+    const dz = $('dropzone');
+    dz.onclick = () => $('fileInput').click();
+    dz.ondragover = e => { e.preventDefault(); dz.classList.add('dragover'); };
+    dz.ondragleave = () => dz.classList.remove('dragover');
+    dz.ondrop = e => { e.preventDefault(); dz.classList.remove('dragover'); handleFiles(e.dataTransfer.files); };
+
+    $('clipSelect').onchange = e => { state.clip = e.target.value; state.activeFrame = 0; rebuildSheet(); };
+
+    const bindRange = (id, valId, fmt, setter) => {
+      $(id).oninput = e => {
+        const v = parseFloat(e.target.value);
+        $(valId).textContent = fmt(v);
+        setter(v);
+        rebuildSheet();
+      };
+    };
+    bindRange('framesRange', 'framesVal', v => String(v), v => { state.frames = Math.round(v); });
+    $('fpsRange').oninput = e => { state.fps = parseInt(e.target.value, 10); $('fpsVal').textContent = String(state.fps); };
+    bindRange('pitchRange', 'pitchVal', v => v.toFixed(1) + '°', v => { state.pitchDeg = v; });
+    bindRange('zoomRange', 'zoomVal', v => v.toFixed(2) + 'x', v => { state.zoom = v; });
+    bindRange('yOffRange', 'yOffVal', v => v.toFixed(2), v => { state.yOffset = v; });
+    bindRange('startAngleRange', 'startAngleVal', v => Math.round(v) + '°', v => { state.startAngle = v; });
+    bindRange('ditherRange', 'ditherVal', v => Math.round(v) + '%', v => { state.ditherStrength = v; });
+    bindRange('lightAzRange', 'lightAzVal', v => Math.round(v) + '°', v => { state.lightAzimuth = v; });
+    bindRange('lightElRange', 'lightElVal', v => Math.round(v) + '°', v => { state.lightElevation = v; });
+    bindRange('ambientRange', 'ambientVal', v => Math.round(v) + '%', v => { state.ambient = v / 100; });
+    bindRange('paddingRange', 'paddingVal', v => Math.round(v) + ' px', v => { state.padding = Math.round(v); });
+
+    $('cwCheck').onchange = e => { state.clockwise = e.target.checked; rebuildSheet(); };
+    $('specCheck').onchange = e => { state.specular = e.target.checked; rebuildSheet(); };
+    $('gridOverlayCheck').onchange = e => { state.showGrid = e.target.checked; drawSheetPreview(); };
+
+    // Camera presets
+    $('camPresets').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        $('camPresets').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = parseFloat(btn.dataset.pitch);
+        state.pitchDeg = p;
+        $('pitchRange').value = p;
+        $('pitchVal').textContent = p.toFixed(1) + '°';
+        rebuildSheet();
+      };
+    });
+
+    // Directions
+    $('dirButtons').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        const d = parseInt(btn.dataset.dirs, 10);
+        if (d === 16 && requirePro('16-direction turntable')) return;
+        $('dirButtons').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.directions = d;
+        rebuildSheet();
+      };
+    });
+
+    // Pixel resolution
+    $('sizeSelect').onchange = e => {
+      const sz = parseInt(e.target.value, 10);
+      if (IS_LITE && sz > 64) {
+        requirePro(sz + '×' + sz + ' HD resolution');
+        e.target.value = String(state.size);
+        return;
+      }
+      state.size = sz;
+      rebuildSheet();
+    };
+
+    // Palette
+    $('paletteSelect').onchange = e => {
+      if (IS_LITE && e.target.value === 'custom') {
+        requirePro('Custom Hex Palette');
+        e.target.value = state.paletteId;
+        return;
+      }
+      state.paletteId = e.target.value;
+      $('customPalInput').classList.toggle('hidden', state.paletteId !== 'custom');
+      renderSwatches();
+      rebuildSheet();
+    };
+    $('customPalInput').value = state.customPalette;
+    $('customPalInput').oninput = e => {
+      state.customPalette = e.target.value;
+      renderSwatches();
+      rebuildSheet();
+    };
+
+    $('ditherSelect').onchange = e => { state.ditherMode = e.target.value; rebuildSheet(); };
+    $('outlineSelect').onchange = e => {
+      state.outlineMode = e.target.value;
+      $('outlineColorRow').classList.toggle('hidden', state.outlineMode !== 'custom');
+      rebuildSheet();
+    };
+    $('outlineColor').oninput = e => { state.outlineColor = e.target.value; rebuildSheet(); };
+    $('celSelect').onchange = e => { state.celBands = parseInt(e.target.value, 10); rebuildSheet(); };
+
+    $('pivotPreset').onchange = e => {
+      const [px, py] = e.target.value.split(',').map(Number);
+      state.pivotX = px; state.pivotY = py;
+    };
+
+    // Playback controls
+    $('btnPlay').onclick = () => {
+      state.playing = !state.playing;
+      $('btnPlay').textContent = state.playing ? 'Pause' : 'Play';
+    };
+    $('btnStep').onclick = () => {
+      state.playing = false;
+      $('btnPlay').textContent = 'Play';
+      state.activeFrame = (state.activeFrame + 1) % currentSheet.framesPerDirection;
+      drawLivePreview();
+    };
+    $('btnAutoSpin').onclick = () => {
+      state.autoSpin = !state.autoSpin;
+      $('btnAutoSpin').textContent = state.autoSpin ? 'Spin: On' : 'Spin: Off';
+    };
+
+    // Background toggles
+    $('bgButtons').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        $('bgButtons').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cls = btn.dataset.bg;
+        ['stageArea', 'sheetScroll'].forEach(id => {
+          $(id).classList.remove('checker', 'bg-dark', 'bg-light');
+          $(id).classList.add(cls);
+        });
+      };
+    });
+
+    // Sheet view tabs
+    $('sheetViewTabs').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        $('sheetViewTabs').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.sheetView = btn.dataset.view;
+        drawSheetPreview();
+      };
+    });
+
+    // Export buttons
+    const slug = () => EXPORTERS.sanitizeName(currentModel().name) + '_' + EXPORTERS.sanitizeName(state.clip);
+
+    $('btnExpColorPng').onclick = () => {
+      currentSheet.colorCanvas.toBlob(b => {
+        triggerDownload(b, slug() + '_sheet.png');
+        showToast('Exported ' + slug() + '_sheet.png');
+      }, 'image/png');
+    };
+    $('btnExpStripPng').onclick = () => {
+      const strip = EXPORTERS.buildStripCanvas(currentSheet, state.activeDir);
+      const dName = currentSheet.directionNames[state.activeDir];
+      strip.toBlob(b => {
+        triggerDownload(b, slug() + '_' + dName + '_strip.png');
+        showToast('Exported ' + dName + ' PNG strip');
+      }, 'image/png');
+    };
+    $('btnExpNormalPng').onclick = () => {
+      if (requirePro('Normal Map Sheet PNG')) return;
+      currentSheet.normalCanvas.toBlob(b => {
+        triggerDownload(b, slug() + '_normal.png');
+        showToast('Exported ' + slug() + '_normal.png');
+      }, 'image/png');
+    };
+    $('btnExpUnityJson').onclick = () => {
+      if (requirePro('Unity Importer JSON')) return;
+      const json = JSON.stringify(EXPORTERS.buildUnityManifest(currentSheet, exportMetaOpts()), null, 2);
+      triggerDownload(new Blob([json], { type: 'application/json' }), 'spriteturn_manifest.json');
+      showToast('Exported spriteturn_manifest.json');
+    };
+    $('btnExpGodotTres').onclick = () => {
+      if (requirePro('Godot 4 .tres SpriteFrames')) return;
+      const tres = EXPORTERS.buildGodotTres(currentSheet, exportMetaOpts());
+      triggerDownload(new Blob([tres], { type: 'text/plain' }), slug() + '_spriteframes.tres');
+      showToast('Exported Godot 4 .tres');
+    };
+    $('btnExpAseprite').onclick = () => {
+      if (requirePro('Aseprite JSON Metadata')) return;
+      const ase = JSON.stringify(EXPORTERS.buildAsepriteJson(currentSheet, exportMetaOpts()), null, 2);
+      triggerDownload(new Blob([ase], { type: 'application/json' }), slug() + '_aseprite.json');
+      showToast('Exported Aseprite JSON');
+    };
+    $('btnExpGif').onclick = () => {
+      if (requirePro('Animated Preview GIF')) return;
+      const start = state.activeDir * currentSheet.framesPerDirection;
+      const rgbaFrames = [];
+      for (let f = 0; f < currentSheet.framesPerDirection; f++) {
+        rgbaFrames.push(currentSheet.processedFrames[start + f].color);
+      }
+      const delayCs = Math.max(4, Math.round(100 / state.fps));
+      const gifBytes = EXPORTERS.encodeGIF(rgbaFrames, currentSheet.frameSize, currentSheet.frameSize, delayCs);
+      triggerDownload(new Blob([gifBytes], { type: 'image/gif' }), slug() + '_preview.gif');
+      showToast('Exported animated GIF (' + gifBytes.length + ' bytes)');
+    };
+  }
+
+  function loop(ts) {
+    if (currentSheet) {
+      const interval = 1000 / Math.max(1, state.fps);
+      if (state.playing && ts - lastTick >= interval) {
+        lastTick = ts;
+        state.activeFrame = (state.activeFrame + 1) % currentSheet.framesPerDirection;
+        if (state.autoSpin && state.activeFrame === 0) {
+          state.activeDir = (state.activeDir + 1) % currentSheet.directions;
+          renderDirStrip();
+        }
+        drawLivePreview();
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Expose clean testing & automation API
+  window.SpriteTurnApp = {
+    IS_LITE,
+    state,
+    getSheet: () => currentSheet,
+    selectModel,
+    setOptions(patch) {
+      Object.assign(state, patch);
+      if (patch.clip) $('clipSelect').value = patch.clip;
+      if (patch.size) $('sizeSelect').value = String(patch.size);
+      if (patch.paletteId) { $('paletteSelect').value = patch.paletteId; renderSwatches(); }
+      if (patch.outlineMode) $('outlineSelect').value = patch.outlineMode;
+      if (patch.ditherMode) $('ditherSelect').value = patch.ditherMode;
+      if (patch.sheetView) {
+        $('sheetViewTabs').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === patch.sheetView));
+      }
+      if (patch.directions) {
+        $('dirButtons').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.dirs, 10) === patch.directions));
+      }
+      rebuildSheet();
+    },
+    loadOBJ(objText, mtlText = '', name = 'TestOBJ') {
+      const m = MODEL_PARSERS.parseOBJ(objText, mtlText, name);
+      models.push(m);
+      selectModel(models.length - 1);
+      return m;
+    },
+    loadGLB(arrayBuffer, name = 'TestGLB') {
+      const m = MODEL_PARSERS.parseGLBOrGLTF(arrayBuffer, name);
+      models.push(m);
+      selectModel(models.length - 1);
+      return m;
+    },
+    buildUnityManifest: () => EXPORTERS.buildUnityManifest(currentSheet, exportMetaOpts()),
+    buildGodotTres: () => EXPORTERS.buildGodotTres(currentSheet, exportMetaOpts()),
+    buildAsepriteJson: () => EXPORTERS.buildAsepriteJson(currentSheet, exportMetaOpts()),
+    buildGifBytes: () => {
+      const start = state.activeDir * currentSheet.framesPerDirection;
+      const rgbaFrames = [];
+      for (let f = 0; f < currentSheet.framesPerDirection; f++) rgbaFrames.push(currentSheet.processedFrames[start + f].color);
+      return EXPORTERS.encodeGIF(rgbaFrames, currentSheet.frameSize, currentSheet.frameSize, Math.max(4, Math.round(100 / state.fps)));
+    },
+    renderDirStrip,
+    drawLivePreview,
+    drawSheetPreview,
+  };
+
+  renderModelPills();
+  renderClipSelect();
+  renderSwatches();
+  wireControls();
+  rebuildSheet();
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
